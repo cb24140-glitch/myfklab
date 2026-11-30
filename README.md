@@ -1,66 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MyFKLab
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+MyFKLab is the lab management system for the Faculty of Computing (BCS2243 Web Engineering group project), built with Laravel 12, PHP 8.2 and MySQL.
 
-## About Laravel
+| Module | Scope | Owner branch |
+|---|---|---|
+| 1 | Login, User Management and Equipment Registration | `feature/m1-eyad` |
+| 2 | Lab Venue and Slot Reservation | `feature/m2-zafran` |
+| 3 | Hardware Borrowing and Return | `feature/m3-haziq` |
+| 4 | Penalty Management | `feature/m4-hiqal` |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ⚠️ Database rules (read before you code)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The database is the implemented form of our **approved ERD and Data Dictionary**, and it is **frozen**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- The full structure, relationships, module ownership and recorded decisions are in **[docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md)**. Read it before writing anything that touches the database.
+- **Do not** add, remove or rename tables or columns. **Do not** change types, lengths, keys, relationships, ENUM values, defaults or constraints. **Do not** edit existing migrations.
+- Any schema change needs **explicit approval from the project leader** first. If your feature seems to need one, raise it before you write code.
+- Adapt your module to the schema; never change the schema to make a feature easier.
+- Use the approved names exactly (`User`, `LabVenue`, `user_id`, `equipment_QrCode`, `'Lab Technical Staff'`…) and the shared models in `app/Models/`. Don't create duplicate models.
+- Run `php artisan test` before pushing. The schema test fails if the database drifts from the approved design.
 
-## Learning Laravel
+## Setup (XAMPP)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Start **MySQL** in the XAMPP Control Panel.
+2. Create the two databases, for example in phpMyAdmin:
+   ```sql
+   CREATE DATABASE myfklab CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE myfklab_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+3. Install and configure:
+   ```bash
+   composer install
+   npm install
+   cp .env.example .env        # already set for XAMPP MySQL: root, no password, database myfklab
+   php artisan key:generate
+   php artisan migrate
+   php artisan db:seed         # demonstration data (safe to re-run)
+   npm run build
+   php artisan serve
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Demo accounts (password `Password123!`)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role | Email | Status |
+|---|---|---|
+| System Administrator | admin@umpsa.edu.my | Approved |
+| Lab Technical Staff | faizal.staff@umpsa.edu.my, hajar.staff@umpsa.edu.my | Approved |
+| Student | danial@adab.umpsa.edu.my, meiling@adab.umpsa.edu.my | Approved |
+| Student | haziq@adab.umpsa.edu.my | Pending |
+| Student | priya@adab.umpsa.edu.my | Rejected |
 
-## Laravel Sponsors
+## Tests
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan test
+```
 
-### Premium Partners
+Tests run against `myfklab_testing` only. `phpunit.xml` forces it, and the test base class refuses to run against any database whose name doesn't end in `_testing`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+**Never** run `migrate:fresh`, `migrate:reset`, `migrate:rollback` or `db:wipe` against the development database.
 
-## Contributing
+## Project structure
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Path | Contents |
+|---|---|
+| `app/Models/` | One shared Eloquent model per approved table |
+| `app/Http/Controllers/Module1…Module4/` | Controllers, by module |
+| `resources/views/module1…module4/` | Blade views, by module |
+| `database/migrations/` | The 10 approved tables (frozen) |
+| `database/seeders/Module1…Module4/` | Demonstration data, by module |
+| `tests/Feature/Database/` | Schema-compliance and relationship tests |
+| `docs/DATABASE_SCHEMA.md` | Approved database documentation |
+| `CLAUDE.md` | Instructions for the Claude AI assistant (same rules) |

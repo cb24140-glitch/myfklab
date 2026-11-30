@@ -2,43 +2,58 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * Factory for the approved `User` table (no remember_token / email_verified_at columns).
+ *
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
+    protected $model = User::class;
+
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'university_id' => strtoupper(fake()->unique()->bothify('CB2####')),
+            'full_name' => fake()->name(),
+            'email' => fake()->unique()->userName().'@adab.umpsa.edu.my',
             'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'role' => User::ROLE_STUDENT,
+            'phone_number' => fake()->numerify('01#-#######'),
+            'academic_program' => 'Bachelor of Computer Science (Software Engineering)',
+            'study_level' => 'Year 2',
+            'emergency_contact_name' => fake()->name(),
+            'emergency_contact_phone' => fake()->numerify('01#-#######'),
+            'account_status' => User::STATUS_APPROVED,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function pending(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        return $this->state(fn () => ['account_status' => User::STATUS_PENDING]);
+    }
+
+    public function staff(): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_LAB_TECHNICAL_STAFF,
+            'academic_program' => null,
+            'study_level' => null,
+        ]);
+    }
+
+    public function administrator(): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_SYSTEM_ADMINISTRATOR,
+            'academic_program' => null,
+            'study_level' => null,
         ]);
     }
 }
