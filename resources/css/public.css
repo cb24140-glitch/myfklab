@@ -1,0 +1,16 @@
+@import 'tailwindcss' source(none);
+@import './public/fonts.css';
+@import './public/base.css';
+@import './public/landing.css';
+@import './public/auth.css';
+
+@source '../views/welcome.blade.php';
+@source '../views/home.blade.php';
+@source '../views/module1/auth';
+@source '../views/errors';
+@source '../views/components/layouts/public.blade.php';
+@source '../views/components/layouts/auth.blade.php';
+@source '../views/components/auth';
+@source '../views/components/ui/icon.blade.php';
+@source '../views/components/ui/toasts.blade.php';
+@source '../js/public';

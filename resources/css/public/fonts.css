@@ -1,0 +1,51 @@
+/* Newsreader, Geist and Geist Mono: SIL Open Font License 1.1, see public/fonts/LICENSES.txt. */
+@font-face {
+    font-family: 'Newsreader';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('/fonts/newsreader.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Newsreader';
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('/fonts/newsreader-italic.woff2') format('woff2');
+}
+
+/*
+ * Georgia scaled to Newsreader's measured line width (upright 101.9%, italic 92.7%), used until the web
+ * font arrives. Text then wraps the same before and after the swap, so the hero does not jump when
+ * Newsreader loads (the italic fallback is otherwise about 8% wider and adds a line on small screens).
+ */
+@font-face {
+    font-family: 'Newsreader Fallback';
+    font-style: normal;
+    src: local('Georgia');
+    size-adjust: 101.9%;
+}
+
+@font-face {
+    font-family: 'Newsreader Fallback';
+    font-style: italic;
+    src: local('Georgia Italic'), local('Georgia-Italic');
+    size-adjust: 92.7%;
+}
+
+@font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/geist.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/geist-mono.woff2') format('woff2');
+}

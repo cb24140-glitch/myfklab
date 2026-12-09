@@ -1,0 +1,821 @@
+.auth {
+    --bg: #0a1f28;
+    --line: rgb(255 255 255 / 0.1);
+    --stroke: rgb(157 180 188 / 0.55);
+    --text: #e8f0f2;
+    --soft: #9db4bc;
+    --faint: #7f99a3;
+    --mint: #8fd3c1;
+    --mint-2: #c4eedd;
+    --ink: #0b1d27;
+    --coral: #f09a86;
+    --coral-text: #f6b4a5;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --gutter: clamp(1.25rem, 5vw, 3rem);
+    color-scheme: dark;
+    min-height: 100dvh;
+    background:
+        radial-gradient(60rem 44rem at 8% 0%, rgb(26 120 120 / 0.2), transparent 60%),
+        radial-gradient(46rem 40rem at 100% 100%, rgb(8 40 52 / 0.85), transparent 70%),
+        var(--bg);
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.auth ::selection {
+    background: rgb(143 211 193 / 0.35);
+}
+
+.auth :focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+}
+
+.auth a:focus-visible {
+    border-radius: 6px;
+}
+
+.auth-skip {
+    transform: translateY(-200%);
+}
+
+.auth-skip:focus-visible {
+    transform: none;
+}
+
+/* Layout */
+
+@media (min-width: 64rem) {
+    .auth-panel {
+        box-shadow: inset -1px 0 0 var(--line);
+    }
+}
+
+.auth-brand {
+    view-transition-name: auth-brand;
+}
+
+.auth-mark rect {
+    fill: rgb(143 211 193 / 0.1);
+    stroke: rgb(143 211 193 / 0.55);
+    stroke-width: 1.5;
+}
+
+.auth-mark path {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-word span {
+    color: var(--mint);
+}
+
+.auth-title em {
+    color: var(--mint);
+    font-style: italic;
+}
+
+@media (min-width: 64rem) {
+    .auth-plan {
+        view-transition-name: auth-plan;
+    }
+
+}
+
+.auth-content {
+    max-width: 27rem;
+}
+
+.auth-content-wide {
+    max-width: 38rem;
+}
+
+/* Single-column sign-in */
+
+.auth-solo-main {
+    padding: calc(clamp(5rem, 12vh, 6.5rem) + env(safe-area-inset-top, 0px)) var(--gutter) calc(clamp(5rem, 12vh, 6.5rem) + env(safe-area-inset-bottom, 0px));
+}
+
+.auth-solo-body {
+    max-width: 27.5rem;
+}
+
+.auth-solo .auth-title {
+    max-width: none;
+    margin-bottom: clamp(2.25rem, 5vh, 3rem);
+    font-size: clamp(2.875rem, min(4vw + 1.5rem, 8.5vh), 4.75rem);
+    line-height: 1;
+}
+
+.auth-solo .auth-title em {
+    display: block;
+}
+
+.auth-solo .auth-title:has(+ .auth-lead) {
+    margin-bottom: 1rem;
+}
+
+.auth-solo .auth-lead {
+    max-width: none;
+    margin: 0 0 clamp(2rem, 4.5vh, 2.75rem);
+    color: var(--soft);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.auth-solo .auth-form {
+    gap: 1.5rem;
+}
+
+.auth-solo .auth-label {
+    font-size: 1rem;
+}
+
+.auth-solo .auth-input {
+    height: 3.375rem;
+    padding-inline: 1.125rem;
+    border-radius: 1rem;
+    font-size: 1.0625rem;
+}
+
+.auth-solo .auth-password .auth-input {
+    padding-right: 3.75rem;
+}
+
+.auth-solo .auth-reveal {
+    top: 0.4375rem;
+    right: 0.4375rem;
+}
+
+.auth-solo .auth-submit {
+    min-height: 3.5rem;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+}
+
+.auth-solo .auth-switch {
+    margin-top: 2rem;
+    font-size: 1rem;
+    text-align: center;
+}
+
+/* Wider single column for the account status page, with a heading sized to fit it */
+.auth-solo-body-wide {
+    max-width: 32rem;
+}
+
+.auth-solo-body-wide .auth-title {
+    font-size: clamp(2.5rem, min(3vw + 1.5rem, 7.5vh), 3.75rem);
+    line-height: 1.02;
+}
+
+/* Leaves room for the footer below the column, so it never crowds the last action */
+.auth-solo:has(.auth-solo-foot) .auth-solo-main {
+    padding-bottom: calc(clamp(5.5rem, 12vh, 7rem) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Account status: icon and label above the heading */
+
+.auth-status-icon {
+    box-shadow: inset 0 0 0 1px rgb(143 211 193 / 0.3);
+}
+
+/* Progress: three connected steps; state reads from the node's shape as well as its colour */
+.auth-steps {
+    --node: 1.5rem;
+    --step-gap: 0.75rem;
+}
+
+.auth-step-node {
+    box-shadow: inset 0 0 0 1.5px var(--stroke);
+}
+
+/* The line from a step's node to the next one */
+.auth-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--node) / 2 - 1px);
+    left: calc(var(--node) + 0.5rem);
+    right: calc(0.5rem - var(--step-gap));
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+}
+
+.auth-step[data-state='done'] .auth-step-node {
+    background: var(--mint);
+    box-shadow: none;
+    color: var(--ink);
+}
+
+.auth-step[data-state='done']::after {
+    background: var(--mint);
+}
+
+.auth-step[data-state='current'] .auth-step-node {
+    box-shadow: inset 0 0 0 2px var(--mint);
+}
+
+.auth-step[data-state='current'] .auth-step-node::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--mint);
+}
+
+.auth-step[data-state='current'] .auth-step-label {
+    color: var(--text);
+    font-weight: 550;
+}
+
+.auth-step[data-state='upcoming'] .auth-step-label {
+    color: var(--faint);
+}
+
+/* Phones: the steps stack, joined by a vertical line */
+@media (max-width: 29.99rem) {
+
+    .auth-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .auth-step:not(:last-child)::after {
+        top: calc(var(--node) + 0.25rem);
+        right: auto;
+        bottom: 0.25rem;
+        left: calc(var(--node) / 2 - 1px);
+        width: 2px;
+        height: auto;
+    }
+}
+
+.auth-solo .auth-back {
+    margin-top: 0;
+}
+
+/* Short screens: tighter rhythm so the column fits without scrolling. */
+@media (max-height: 50rem) {
+    .auth-solo-main {
+        padding-block: calc(clamp(4.25rem, 11vh, 6.5rem) + env(safe-area-inset-top, 0px)) calc(clamp(4.25rem, 11vh, 6.5rem) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .auth-solo .auth-title {
+        font-size: clamp(2.5rem, min(4vw + 1.5rem, 7.25vh), 4.75rem);
+    }
+
+    .auth-solo .auth-lead {
+        margin-bottom: clamp(1.75rem, 4vh, 2.75rem);
+    }
+
+    .auth-solo .auth-form {
+        gap: 1.25rem;
+    }
+
+    .auth-solo .auth-submit {
+        margin-top: 0.5rem;
+    }
+
+    .auth-solo .auth-switch {
+        margin-top: 1.5rem;
+    }
+}
+
+@media (max-height: 50rem) and (max-width: 22.5rem) {
+    .auth-solo .auth-title {
+        font-size: 2.25rem;
+    }
+}
+
+@media (max-height: 50rem) and (min-width: 64rem) {
+    .auth-solo-main {
+        padding-block: clamp(4.75rem, 11vh, 6.5rem);
+    }
+}
+
+/* Keeps the full placeholder visible on the narrowest phones. */
+@media (max-width: 22.5rem) {
+    .auth-input,
+    .auth-solo .auth-input {
+        padding-inline: 0.875rem;
+    }
+
+    .auth-input::placeholder {
+        font-size: 0.875rem;
+    }
+}
+
+@keyframes auth-rise {
+    from {
+        opacity: 0;
+        translate: 0 14px;
+    }
+}
+
+/* CSS rather than GSAP so the entrance starts with the first styled paint and never hides painted content. */
+.auth-solo .auth-title {
+    animation: auth-rise 0.9s var(--ease) backwards;
+}
+
+.auth-solo :is(.auth-status, .auth-title) {
+    animation: auth-rise 0.9s var(--ease) backwards;
+}
+
+.auth-solo .auth-lead {
+    animation: auth-rise 0.85s var(--ease) 0.06s backwards;
+}
+
+.auth-solo :is(.auth-form, .auth-switch, .auth-steps, .auth-details, .auth-back) {
+    animation: auth-rise 0.8s var(--ease) 0.12s backwards;
+}
+
+.auth-solo:has(.auth-alert, [aria-invalid='true']) :is(.auth-status, .auth-title, .auth-lead, .auth-form, .auth-switch) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-solo :is(.auth-status, .auth-title, .auth-lead, .auth-form, .auth-switch, .auth-steps, .auth-details, .auth-back) {
+        animation: none;
+    }
+}
+
+/* Forms */
+
+.auth-fieldset {
+    border: 0;
+}
+
+.auth-fieldset + .auth-fieldset {
+    margin-top: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--line);
+}
+
+.auth-input {
+    padding: 0 1rem;
+    box-shadow: inset 0 0 0 1px var(--stroke);
+    caret-color: var(--mint);
+    transition: box-shadow 0.2s, background-color 0.2s;
+}
+
+.auth-input::placeholder {
+    color: var(--faint);
+    opacity: 1;
+}
+
+.auth-input:hover {
+    box-shadow: inset 0 0 0 1px rgb(196 238 221 / 0.6);
+}
+
+.auth-input:focus {
+    outline: none;
+    background: rgb(4 17 23 / 0.85);
+    box-shadow: inset 0 0 0 1.5px var(--mint), 0 0 0 4px rgb(143 211 193 / 0.16);
+}
+
+.auth-input[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1.5px var(--coral);
+}
+
+.auth-input[aria-invalid='true']:focus {
+    box-shadow: inset 0 0 0 1.5px var(--coral), 0 0 0 4px rgb(240 154 134 / 0.18);
+}
+
+/* Keeps browser autofill on the dark field instead of a light yellow box. */
+.auth-input:-webkit-autofill {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: inset 0 0 0 1px var(--stroke), inset 0 0 0 4rem #0b2530;
+    caret-color: var(--mint);
+    transition: background-color 600000s 0s;
+}
+
+.auth-input:-webkit-autofill:focus {
+    -webkit-box-shadow: inset 0 0 0 1.5px var(--mint), inset 0 0 0 4rem #0b2530;
+}
+
+.auth-password .auth-input {
+    padding-right: 3.5rem;
+}
+
+/* Edge adds its own reveal button inside password fields, beside ours. */
+.auth-password .auth-input::-ms-reveal {
+    display: none;
+}
+
+.auth-reveal {
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.auth-password:focus-within .auth-reveal {
+    color: var(--soft);
+}
+
+.auth-reveal:hover {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--text);
+}
+
+.auth-reveal:active {
+    background: rgb(255 255 255 / 0.1);
+}
+
+.auth-reveal:focus-visible {
+    outline-offset: -2px;
+}
+
+/* The status region stays in the page so screen readers announce the change; it takes no space while empty. */
+
+.auth-caps > span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-top: 0.625rem;
+    color: var(--mint-2);
+    font-size: 0.8125rem;
+}
+
+.auth-reveal[aria-pressed='true'] {
+    color: var(--mint);
+}
+
+.auth-alert {
+    box-shadow: inset 0 0 0 1px rgb(240 154 134 / 0.35);
+}
+
+.auth-alert svg {
+    margin-top: 0.1rem;
+    color: var(--coral);
+}
+
+/* Buttons */
+.auth-submit {
+    background: var(--mint);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 28px -16px rgb(143 211 193 / 0.6);
+    color: var(--ink);
+    transition: background-color 0.2s, box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.auth-submit:hover:not(:disabled) {
+    background: var(--mint-2);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 16px 36px -14px rgb(143 211 193 / 0.75);
+    transform: translateY(-1px);
+}
+
+.auth-submit:active:not(:disabled) {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 16px -10px rgb(143 211 193 / 0.6);
+    transform: translateY(0) scale(0.985);
+    transition-duration: 0.08s;
+}
+
+.auth-submit:focus-visible {
+    outline-offset: 4px;
+}
+
+.auth-submit:disabled {
+    cursor: progress;
+}
+
+.auth-submit svg {
+    transition: transform 0.25s var(--ease);
+}
+
+.auth-submit:hover:not(:disabled) svg {
+    transform: translateX(3px);
+}
+
+.auth-quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(157 180 188 / 0.5);
+    color: var(--text);
+}
+
+.auth-quiet:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(196 238 221 / 0.7);
+}
+
+.auth-spinner {
+    border: 2px solid rgb(11 29 39 / 0.25);
+    border-top-color: var(--ink);
+    animation: auth-spin 0.8s linear infinite;
+}
+
+@keyframes auth-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.auth-switch {
+    margin-top: 1.75rem;
+    color: var(--soft);
+    font-size: 0.9375rem;
+}
+
+.auth-link {
+    text-decoration: underline;
+    text-decoration-color: rgb(143 211 193 / 0.6);
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.25em;
+    transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.auth-link:hover {
+    color: var(--mint);
+    text-decoration-color: currentColor;
+}
+
+/* Account summaries */
+.auth-details {
+    border-top: 1px solid var(--line);
+}
+
+.auth-details div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.auth-details dt {
+    color: var(--soft);
+}
+
+.auth-details dd {
+    min-width: 0;
+    font-weight: 550;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.auth-code {
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.auth-badge::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--mint);
+}
+
+.auth-actions .auth-submit {
+    width: auto;
+    margin-top: 0;
+}
+
+/* Floor plan drawing */
+.auth-plan svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.auth-plan .plan-grid {
+    stroke: rgb(143 211 193 / 0.05);
+    stroke-width: 1;
+}
+
+.auth-plan .plan-wall {
+    fill: none;
+    stroke: rgb(196 238 221 / 0.55);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-plan .plan-door {
+    fill: none;
+    stroke: rgb(196 238 221 / 0.3);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+}
+
+.auth-plan .plan-window {
+    stroke: rgb(128 208 195 / 0.6);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+
+.auth-plan .plan-board {
+    fill: rgb(143 211 193 / 0.12);
+    stroke: rgb(143 211 193 / 0.4);
+    stroke-width: 1.5;
+}
+
+.auth-plan .plan-desk {
+    fill: rgb(143 211 193 / 0.06);
+    stroke: rgb(143 211 193 / 0.45);
+    stroke-width: 1.5;
+}
+
+.auth-plan .plan-desk.is-taken {
+    fill: url(#auth-plan-hatch);
+    stroke: rgb(255 255 255 / 0.18);
+}
+
+.auth-plan .plan-desk.is-chosen {
+    fill: var(--mint);
+    stroke: var(--mint);
+    filter: drop-shadow(0 0 10px rgb(143 211 193 / 0.6));
+}
+
+.auth-plan .plan-hatch {
+    stroke: rgb(255 255 255 / 0.16);
+    stroke-width: 1.5;
+}
+
+.auth-plan .plan-chair {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 1.5;
+}
+
+.auth-plan .plan-label {
+    fill: var(--faint);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Page changes between sign-in pages */
+::view-transition-old(root) {
+    animation: auth-fade-out 0.18s ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: auth-fade-in 0.4s var(--ease, ease-out) 0.04s both;
+}
+
+@keyframes auth-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes auth-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth *,
+    .auth *::before,
+    .auth *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* Toasts (x-ui.toasts, js/shell/toasts.js): the workspace component in the sign-in palette */
+.auth .toasts {
+    position: fixed;
+    z-index: 40;
+    right: var(--gutter);
+    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    left: var(--gutter);
+    display: grid;
+    gap: 0.5rem;
+    pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+    .auth .toasts {
+        left: auto;
+        bottom: 1.5rem;
+        width: 24rem;
+    }
+}
+
+.auth .toast-stack {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.auth .toast-stack:empty {
+    display: none;
+}
+
+.auth .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 0.625rem 0.875rem 1rem;
+    border-radius: 0.875rem;
+    background: rgb(14 41 52 / 0.97);
+    box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -16px rgb(0 0 0 / 0.6);
+    color: var(--text);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    pointer-events: auto;
+    transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+}
+
+.auth .toast-icon {
+    margin-top: 0.125rem;
+}
+
+.auth .toast-ok .toast-icon,
+.auth .toast-info .toast-icon {
+    color: var(--mint);
+}
+
+.auth .toast-warn .toast-icon {
+    color: #f0c27a;
+}
+
+.auth .toast-bad .toast-icon {
+    color: var(--coral);
+}
+
+.auth .toast-message {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.auth .toast-close {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-block: -0.3rem;
+    border-radius: 0.5rem;
+    color: var(--soft);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+/* The visible button stays 32px; this invisible ring makes the press target 44px. */
+.auth .toast-close::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem;
+}
+
+.auth .toast-close:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+}
+
+/* toasts.js places each toast after load; if it never runs, the message still appears. */
+@media (scripting: enabled) {
+    .auth .toast:not([data-state]) {
+        opacity: 0;
+        transform: translateY(0.5rem);
+        animation: toast-fallback 0s 2s forwards;
+    }
+
+    .auth .toast[data-state='entering'] {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+
+    .auth .toast[data-state='leaving'] {
+        transform: translateY(0.25rem);
+        transition-duration: 0.16s;
+        transition-timing-function: ease-in;
+    }
+}
+
+@keyframes toast-fallback {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (scripting: none) {
+    .auth .toast-close {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth .toast {
+        transition-property: opacity;
+    }
+
+    .auth .toast:not([data-state]),
+    .auth .toast[data-state='entering'],
+    .auth .toast[data-state='leaving'] {
+        transform: none;
+    }
+}

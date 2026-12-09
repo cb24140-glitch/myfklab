@@ -249,7 +249,19 @@ Minimum cardinalities (the "1..N" ends) cannot be enforced by foreign keys. The 
   - `myfklab`: development
   - `myfklab_testing`: automated tests (`migrate:fresh` runs here only)
   - `myfklab_dev`: a pre-existing database that is not part of this schema. It is left untouched.
-- **Test safety.** `phpunit.xml` forces `DB_DATABASE=myfklab_testing`, and `tests/TestCase.php` refuses to run against any database whose name doesn't end in `_testing`.
+- **Test safety.** Tests can only reach the local `myfklab_testing` database:
+  - **Forced connection.** `phpunit.xml` forces `DB_CONNECTION=mysql` and `DB_DATABASE=myfklab_testing` (as both `env` and `server` values, with `force="true"`), so values in `.env` cannot override them.
+  - **`DB_URL` isolation.** `phpunit.xml` also forces `DB_URL` empty. A database URL would override the host and database when the connection opens, so an inherited one could otherwise point the tests at another database.
+  - **The `tests/TestCase.php` guard.** Before any database trait runs (`RefreshDatabase` runs `migrate:fresh`, which drops every table), it resolves the connection settings the same way Laravel does, without opening a connection, and refuses to run unless all of these hold:
+    - `APP_ENV` is `testing`;
+    - the configuration is not cached;
+    - the default connection is `mysql` with the MySQL driver;
+    - no `DB_URL` is set;
+    - there are no read/write hosts and no Unix socket;
+    - the database is exactly `myfklab_testing`;
+    - the host is `127.0.0.1`, `localhost` or `::1`;
+    - the port is listed in `ALLOWED_PORTS` (3306).
+  - **Other ports.** If your MySQL uses another port, add it to `ALLOWED_PORTS`. Never relax the database name or host checks.
 
 ## 7. Recorded documentation inconsistencies
 

@@ -1,0 +1,661 @@
+.l {
+    --bg: #0a1f28;
+    --bg-2: #0d2832;
+    --line: rgb(255 255 255 / 0.1);
+    --text: #e8f0f2;
+    --soft: #9db4bc;
+    --faint: #6f8c96;
+    --mint: #8fd3c1;
+    --mint-2: #c4eedd;
+    --ink: #0b1d27;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --gutter: clamp(1.25rem, 5vw, 5rem);
+    color-scheme: dark;
+    min-height: 100dvh;
+    background:
+        radial-gradient(70rem 50rem at 80% 10%, rgb(26 120 120 / 0.22), transparent 60%),
+        radial-gradient(50rem 40rem at 0% 100%, rgb(8 40 52 / 0.9), transparent 70%),
+        var(--bg);
+    color: var(--text);
+}
+
+.l ::selection {
+    background: rgb(143 211 193 / 0.35);
+}
+
+.l :focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.l-skip {
+    transform: translateY(-200%);
+}
+
+.l-skip:focus-visible {
+    transform: none;
+}
+
+/* Header */
+.l-top {
+    transition: transform 0.4s var(--ease), background-color 0.3s;
+}
+
+:root[data-scrolled] .l-top {
+    background: rgb(10 31 40 / 0.8);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+}
+
+:root[data-bar-hidden] .l-top {
+    transform: translateY(-100%);
+}
+
+.l-top-inner {
+    border-bottom: 1px solid var(--line);
+}
+
+.l-mark rect {
+    fill: rgb(143 211 193 / 0.1);
+    stroke: rgb(143 211 193 / 0.55);
+    stroke-width: 1.5;
+}
+
+.l-mark path {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.l-word span {
+    color: var(--mint);
+}
+
+.l-unit {
+    border-left: 1px solid var(--line);
+}
+
+.l-unit span {
+    display: block;
+}
+
+.l-nav a {
+    position: relative;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0.86;
+    transition: opacity 0.2s;
+}
+
+.l-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.4rem;
+    height: 1.5px;
+    background: var(--mint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+}
+
+.l-nav a:hover,
+.l-nav a[aria-current] {
+    opacity: 1;
+}
+
+.l-nav a:hover::after,
+.l-nav a[aria-current]::after {
+    transform: scaleX(1);
+}
+
+.l-link:hover {
+    color: var(--mint);
+}
+
+.l-pill {
+    display: inline-flex;
+    box-shadow: inset 0 0 0 1px rgb(143 211 193 / 0.4);
+    white-space: nowrap;
+    transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+.l-pill:hover {
+    background: rgb(143 211 193 / 0.18);
+    box-shadow: inset 0 0 0 1px var(--mint);
+}
+
+/* Phone and tablet menu */
+.l-menu-btn {
+    display: inline-grid;
+    transition: background-color 0.2s;
+}
+
+.l-menu-btn:hover {
+    background: rgb(255 255 255 / 0.06);
+}
+
+.l-menu-icon i {
+    display: block;
+    height: 1.5px;
+    border-radius: 99px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease);
+}
+
+.l-menu-btn[aria-expanded='true'] .l-menu-icon i:first-child {
+    transform: translateY(0.2125rem) rotate(45deg);
+}
+
+.l-menu-btn[aria-expanded='true'] .l-menu-icon i:last-child {
+    transform: translateY(-0.2125rem) rotate(-45deg);
+}
+
+.l-top.is-menu-open {
+    background: var(--bg);
+}
+
+.l-menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    gap: 1.5rem;
+    max-height: calc(100dvh - 5.25rem);
+    padding: 0.75rem var(--gutter) calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: var(--bg);
+    box-shadow: 0 1px 0 var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+}
+
+:root.is-menu-locked {
+    overflow: hidden;
+}
+
+.l-menu-nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    font-weight: 460;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-decoration: none;
+}
+
+.l-menu-nav a:hover,
+.l-menu-nav a[aria-current] {
+    color: var(--mint);
+}
+
+.l-menu-n {
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: 0;
+}
+
+.l-menu-pill {
+    display: none;
+}
+
+@media (max-width: 30rem) {
+    .l-top-actions > .l-pill {
+        display: none;
+    }
+
+    .l-menu-pill {
+        display: inline-flex;
+    }
+
+}
+
+.l-menu-enter,
+.l-menu-leave {
+    transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
+}
+
+.l-menu-from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+}
+
+@media (min-width: 60rem) {
+    .l-scrim,
+    .l-menu-btn,
+    .l-menu {
+        display: none !important;
+    }
+}
+
+/* Hero */
+
+.l-hero-place span {
+    width: 2.25rem;
+    height: 1px;
+    background: var(--soft);
+}
+
+/*
+ * Hero entrance. It is defined in the stylesheet because the stylesheet is the only asset the browser
+ * applies before its first paint: the entrance starts on the first styled frame, so the hero is never
+ * painted finished and then reset, and never waits for JavaScript. A script-driven entrance cannot do
+ * this, since module scripts run after the browser may already have painted.
+ * Same choreography as the original GSAP timeline (expo-out). The individual translate, rotate and scale
+ * properties leave `transform` to the GSAP parallax.
+ */
+@keyframes l-rise-line {
+    from {
+        translate: 0 110%;
+        opacity: 0;
+    }
+}
+
+@keyframes l-draw-rule {
+    from {
+        scale: 0 1;
+    }
+}
+
+@keyframes l-rise-copy {
+    from {
+        translate: 0 16px;
+        opacity: 0;
+    }
+}
+
+@keyframes l-enter-back {
+    from {
+        translate: 60px -20px;
+        rotate: -3deg;
+        opacity: 0;
+    }
+}
+
+@keyframes l-enter-window {
+    from {
+        translate: 0 50px;
+        opacity: 0;
+    }
+}
+
+@keyframes l-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.l-hero-line {
+    animation: l-rise-line 1.1s var(--ease) backwards;
+}
+
+.l-hero-mask + .l-hero-mask .l-hero-line {
+    animation-delay: 0.1s;
+}
+
+.l-hero-rule {
+    transform-origin: left;
+    animation: l-draw-rule 0.9s var(--ease) 0.5s backwards;
+}
+
+.l-hero-lead {
+    animation: l-rise-copy 0.8s var(--ease) 0.7s backwards;
+}
+
+.l-hero-actions {
+    animation: l-rise-copy 0.8s var(--ease) 0.78s backwards;
+}
+
+.l-window-back {
+    animation: l-enter-back 1.2s var(--ease) 0.2s backwards;
+}
+
+.l-window {
+    animation: l-enter-window 1.2s var(--ease) 0.35s backwards;
+}
+
+@media (min-width: 64rem) {
+    .l-hero-line {
+        white-space: nowrap;
+    }
+}
+
+.l-hero-rule {
+    background: linear-gradient(90deg, var(--mint), rgb(143 211 193 / 0));
+}
+
+.l-btn {
+    transition: background-color 0.25s, box-shadow 0.3s, transform 0.15s var(--ease);
+}
+
+.l-btn:active {
+    transform: scale(0.97);
+}
+
+.l-btn-primary:hover {
+    background: var(--mint-2);
+    box-shadow: 0 14px 36px -14px rgb(143 211 193 / 0.7);
+}
+
+.l-btn-ghost {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+.l-btn-ghost:hover {
+    background: rgb(255 255 255 / 0.06);
+}
+
+/* Showcase */
+
+.l-window-back {
+    box-shadow: inset 0 0 0 1px rgb(143 211 193 / 0.16), 0 30px 60px -30px rgb(0 0 0 / 0.6);
+    transform: rotate(-3deg);
+}
+
+.l-back-title i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 99px;
+    background: var(--mint);
+}
+
+.l-back-date {
+    float: right;
+}
+
+.l-back-rows i {
+    flex: 1;
+    height: 2.5rem;
+    border-radius: 0.4rem;
+    background: rgb(255 255 255 / 0.08);
+}
+
+.l-window {
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.l-win-icon.is-active {
+    background: #1a5f5a;
+    color: #fff;
+}
+
+.l-win-head {
+    border-bottom: 1px solid #e6ecea;
+}
+
+.l-win-controls select {
+    height: 2.25rem;
+    padding: 0 1.8rem 0 0.7rem;
+    border-radius: 0.45rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230b1d27' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.55rem center;
+    box-shadow: inset 0 0 0 1px #cfd9d6;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+/* Natural widths of the filled selects; Alpine adds the options after the first paint. */
+.l-win-controls .l-sel-lab {
+    min-width: 15.75em;
+}
+
+.l-win-controls .l-sel-day {
+    min-width: 8.85em;
+}
+
+.l-win-controls .l-sel-time {
+    min-width: 10em;
+}
+
+.l-win-controls select:hover {
+    box-shadow: inset 0 0 0 1px #6f8790;
+}
+
+.l-win-sub {
+    border-bottom: 1px solid #e6ecea;
+}
+
+.l-win-free {
+    white-space: nowrap;
+}
+
+.l-win-free span:last-child:empty::before {
+    content: '8 of 12 free';
+    visibility: hidden;
+}
+
+.l-win-free span:first-child {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 99px;
+    background: currentColor;
+}
+
+.l-plan {
+    box-shadow: inset 0 0 0 4px #5d737c, inset 0 0 0 5px #f1f4f3;
+}
+
+.l-plan-wall-label {
+    transform: translateX(-50%);
+}
+
+.l-plan-board {
+    box-shadow: inset 0 0 0 1px #9fb0b5;
+}
+
+.l-plan-storage {
+    place-items: end center;
+    box-shadow: inset 0 0 0 1px #9fb0b5;
+}
+
+/* Three explicit rows of four desks (each desk is 4.9rem tall) keep the space reserved before
+   Alpine renders the desks, so content below, and anchor or restored scroll positions, do not shift. */
+
+.l-desk {
+    transition: transform 0.2s var(--ease);
+    /* Desks are rendered by Alpine; on a slow connection that happens after the window is visible. */
+    animation: l-fade-in 0.35s var(--ease) backwards;
+}
+
+.l-desk-id::after {
+    content: '';
+    position: absolute;
+    top: 0.15rem;
+    left: calc(100% + 3.4rem);
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 99px;
+    background: #1f8a7e;
+}
+
+.l-desk-top {
+    box-shadow: inset 0 0 0 1.5px #7cb3a6;
+    transition: background-color 0.2s, box-shadow 0.25s, color 0.2s;
+}
+
+.l-desk-chair {
+    box-shadow: inset 0 0 0 1.5px #6f8790;
+}
+
+.l-desk:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.l-desk:hover:not(:disabled) .l-desk-top {
+    background: #c6e8dc;
+}
+
+.l-desk[data-state='taken'] .l-desk-top {
+    background: repeating-linear-gradient(135deg, #d5dddb 0 2px, #eef2f1 2px 6px);
+    box-shadow: inset 0 0 0 1.5px #b3c0bf;
+    color: #9fb0b5;
+}
+
+.l-desk[data-state='taken'] .l-desk-id::after {
+    background: #9fb0b5;
+}
+
+.l-desk[data-state='taken'] .l-desk-chair {
+    opacity: 0.5;
+}
+
+.l-desk.is-selected .l-desk-top {
+    background: #0f2a33;
+    box-shadow: 0 0 0 3px #f1f4f3, 0 0 0 5px #1f8a7e;
+    color: var(--mint);
+}
+
+.l-cursor {
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3));
+}
+
+.l-cursor path {
+    fill: #0b1d27;
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.l-win-foot {
+    border-top: 1px solid #e6ecea;
+}
+
+.l-win-foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.l-win-foot i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+}
+
+.k-a {
+    box-shadow: inset 0 0 0 1px #7cb3a6;
+}
+
+.k-r {
+    background: repeating-linear-gradient(135deg, #c6d0cf 0 2px, #eef2f1 2px 4px);
+}
+
+.l-demo-caption::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 99px;
+    background: var(--mint);
+}
+
+.l-demo-controls button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.l-demo-controls button:hover {
+    color: var(--mint);
+}
+
+.l-rot {
+    transform: rotate(45deg);
+}
+
+/* Sections */
+.l-section {
+    scroll-margin-top: 4rem;
+}
+
+.l-role {
+    border-top: 1px solid var(--line);
+}
+
+.l-role h3 {
+    font-size: 1.75rem;
+    font-family: var(--font-display);
+    font-weight: 520;
+    letter-spacing: -0.01em;
+}
+
+.l-role ul {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1.25rem;
+    color: var(--soft);
+    font-size: 1.0625rem;
+}
+
+.l-role li {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.l-role li::before {
+    content: '';
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.6rem;
+    border-radius: 99px;
+    background: var(--mint);
+}
+
+.l-steps {
+    counter-reset: step;
+}
+
+.l-steps h3 {
+    font-size: 1.25rem;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+}
+
+.l-steps p {
+    margin-top: 0.5rem;
+    color: var(--soft);
+}
+
+.l-close {
+    background: linear-gradient(120deg, rgb(26 120 120 / 0.35), rgb(13 40 50 / 0.6));
+    box-shadow: inset 0 0 0 1px rgb(143 211 193 / 0.2);
+}
+
+.l-footer {
+    border-top: 1px solid var(--line);
+}
+
+.l-footer a {
+    color: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .l *,
+    .l *::before,
+    .l *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+    .l-hero-line,
+    .l-hero-rule,
+    .l-hero-lead,
+    .l-hero-actions,
+    .l-window,
+    .l-window-back,
+    .l-desk {
+        animation: none;
+    }
+}

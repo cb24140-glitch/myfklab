@@ -1,0 +1,99 @@
+/*
+ * MyFKLab base layer: document defaults and the browser surfaces we did not draw.
+ * Scoped to :root[data-rail] (set only by the MyFKLab layout) so pages outside the
+ * shell, such as the stock welcome page, keep their own look.
+ */
+@layer base {
+    :root[data-rail] {
+        color-scheme: light;
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+        accent-color: var(--color-accent);
+        caret-color: var(--color-accent);
+        scrollbar-color: var(--color-paper-400) transparent;
+        scrollbar-gutter: stable;
+        scroll-padding-top: calc(var(--topbar-h) + 1rem);
+    }
+
+    /* Phones: keep focused controls clear of the fixed bottom bar */
+    @media (max-width: 47.99rem) {
+        :root[data-rail] {
+            scroll-padding-bottom: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px) + 1rem);
+        }
+    }
+
+    :root[data-rail]:has(dialog[open]) {
+        overflow: hidden;
+    }
+
+    /* While a modal locks the page, the reserved scrollbar gutter shows the root background, which the
+       backdrop does not cover. Tint it to the colour the backdrop gives the canvas, so no light strip shows. */
+    :root[data-rail]:has(dialog.confirm[open]) {
+        background-color: color-mix(in srgb, var(--color-canvas) 55%, rgb(8 19 31));
+    }
+
+    :root[data-rail]:has(dialog.overlay[open]) {
+        background-color: color-mix(in srgb, var(--color-canvas) 58%, rgb(8 19 31));
+    }
+
+    /* The page itself keeps the canvas (the body paints it), so only the gutter takes the tint. */
+    :root[data-rail]:has(dialog.confirm[open], dialog.overlay[open]) body {
+        min-height: 100dvh;
+        background-color: var(--color-canvas);
+    }
+
+    /* Controls give their own press feedback; no grey flash, no double-tap zoom delay */
+    a,
+    button,
+    label,
+    summary {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+
+    body {
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+    }
+
+    :root[data-rail] ::selection {
+        background-color: var(--color-selection);
+        color: var(--color-ink);
+    }
+
+    :root[data-rail] :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+    }
+
+    table,
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
