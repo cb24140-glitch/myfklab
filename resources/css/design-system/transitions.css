@@ -1,0 +1,96 @@
+/*
+ * Page transitions: same-origin cross-document View Transitions.
+ * The shell holds still, the content cross-fades with a short rise, and the active
+ * navigation pill travels from the old item to the new one. Browsers without support
+ * navigate normally. Reduced motion turns the transition off.
+ *
+ * The @view-transition opt-in itself is declared inline in the layout <head>
+ * (components/layouts/app.blade.php): Chrome checks the incoming page's opt-in
+ * before external stylesheets are applied, and skips the transition otherwise.
+ */
+
+@media (min-width: 64rem) {
+    .shell-rail {
+        view-transition-name: shell-rail;
+    }
+
+    .shell-rail .rail-pill {
+        view-transition-name: rail-pill;
+    }
+}
+
+.shell-topbar {
+    view-transition-name: shell-topbar;
+}
+
+.shell-content {
+    view-transition-name: shell-content;
+}
+
+@media (max-width: 47.99rem) {
+    .shell-bottombar {
+        view-transition-name: shell-bottombar;
+    }
+
+    .shell-bottombar .bar-pill {
+        view-transition-name: bar-pill;
+    }
+}
+
+::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(shell-rail),
+::view-transition-new(shell-rail),
+::view-transition-old(shell-topbar),
+::view-transition-new(shell-topbar),
+::view-transition-old(shell-bottombar),
+::view-transition-new(shell-bottombar) {
+    animation: none;
+}
+
+::view-transition-old(shell-content) {
+    animation: vt-content-out 120ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(shell-content) {
+    animation: vt-content-in 260ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+@keyframes vt-content-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes vt-content-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+/* Theme switch (resources/js/shell/theme.js): every layer cross-fades, nothing moves. */
+:root.is-theme-switching::view-transition-old(*) {
+    animation: vt-theme-out 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+:root.is-theme-switching::view-transition-new(*) {
+    animation: vt-theme-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vt-theme-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes vt-theme-in {
+    from {
+        opacity: 0;
+    }
+}

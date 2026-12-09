@@ -1,0 +1,180 @@
+/*
+ * MyFKLab design tokens.
+ * Deep navy rail, warm off-white canvas, teal for actions, soft mint for selection.
+ * Light is the default theme; dark.css redefines the semantic tokens for the dark theme.
+ * Contrast pairs were checked against WCAG 2.2 AA; the ratios are listed in DESIGN.md (Colors).
+ */
+@theme {
+    /* Geist for the interface, Newsreader for headings, Geist Mono for codes and IDs (files in public/fonts) */
+    --font-sans: 'Geist', system-ui, 'Helvetica Neue', sans-serif;
+    --font-display: 'Newsreader', 'Newsreader Fallback', Charter, 'Bitstream Charter', Georgia, serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+    /* Primitives: navy (the rail) */
+    --color-navy-950: #08131f;
+    --color-navy-900: #0c1c2c;
+    --color-navy-850: #112538;
+    --color-navy-800: #16304a;
+    --color-navy-700: #234259;
+    --color-navy-500: #4f6b82;
+    --color-navy-400: #8aa0b2;
+    --color-navy-300: #9db1c1;
+    --color-navy-100: #e6eef3;
+
+    /* Primitives: teal (actions, links, focus) */
+    --color-teal-900: #0a4a46;
+    --color-teal-800: #0b5853;
+    --color-teal-700: #0e6b65;
+    --color-teal-600: #12807a;
+    --color-teal-500: #1a9a91;
+    --color-teal-200: #b5ded7;
+    --color-teal-100: #d8eeea;
+    --color-teal-50: #ecf7f5;
+
+    /* Primitives: soft mint (selection) */
+    --color-mint-400: #7fd6b8;
+    --color-mint-300: #9fe0c9;
+    --color-mint-200: #c4eedd;
+    --color-mint-100: #e1f6ed;
+    --color-mint-50: #f1fbf6;
+
+    /* Primitives: warm off-white (logbook paper) */
+    --color-paper-50: #fcfbf8;
+    --color-paper-100: #f6f4ef;
+    --color-paper-200: #eeebe3;
+    --color-paper-300: #e3ded3;
+    --color-paper-400: #cfc8ba;
+
+    /* Primitives: navy-tinted ink */
+    --color-ink-950: #13212e;
+    --color-ink-700: #4a5866;
+    --color-ink-500: #5b6774;
+    --color-ink-400: #7f8994;
+    --color-ink-300: #a3abb3;
+
+    /* Semantic: surfaces */
+    --color-canvas: var(--color-paper-100);
+    --color-sheet: var(--color-paper-50);
+    --color-well: var(--color-paper-200);
+
+    /* Semantic: text (primary, secondary, tertiary, disabled) */
+    --color-ink: var(--color-ink-950);
+    --color-ink-soft: var(--color-ink-700);
+    --color-ink-faint: var(--color-ink-500);
+    --color-ink-disabled: var(--color-ink-300);
+
+    /* Semantic: lines */
+    --color-hairline: rgb(19 33 46 / 0.09);
+    --color-hairline-strong: rgb(19 33 46 / 0.16);
+    --color-control-line: var(--color-ink-400);
+
+    /* Semantic: action and focus */
+    --color-accent: var(--color-teal-700);
+    --color-accent-hover: var(--color-teal-800);
+    --color-accent-soft: var(--color-teal-50);
+    --color-focus: var(--color-teal-600);
+    --color-selection: var(--color-mint-200);
+
+    /* Semantic: the rail */
+    --color-rail: var(--color-navy-900);
+    --color-rail-raise: var(--color-navy-850);
+    --color-rail-active: var(--color-navy-800);
+    --color-rail-ink: var(--color-navy-100);
+    --color-rail-ink-soft: var(--color-navy-300);
+    --color-rail-ink-faint: var(--color-navy-400);
+    --color-rail-line: rgb(230 238 243 / 0.09);
+    --color-rail-focus: var(--color-mint-400);
+
+    /* Semantic: status (text on its soft ground passes 4.5:1) */
+    --color-ok: #1d6e4a;
+    --color-ok-soft: #e3f3ea;
+    --color-warn: #7f5200;
+    --color-warn-soft: #fbf0d9;
+    --color-bad: #a8231b;
+    --color-bad-soft: #fbe7e4;
+    --color-info: #1f5a92;
+    --color-info-soft: #e4eef8;
+
+    /* Semantic: text on the accent, and data meters */
+    --color-on-accent: #ffffff;
+    --color-meter: var(--color-teal-600);
+    --color-meter-track: var(--color-teal-100);
+    --color-meter-neutral: var(--color-navy-500);
+
+    /* Type scale: fixed rem, ratio about 1.2 */
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg: 1.125rem;
+    --text-lg--line-height: 1.625rem;
+    --text-xl: 1.375rem;
+    --text-xl--line-height: 1.75rem;
+    --text-xl--letter-spacing: -0.012em;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 2.125rem;
+    --text-2xl--letter-spacing: -0.02em;
+    --text-3xl: 2.25rem;
+    --text-3xl--line-height: 2.5rem;
+    --text-3xl--letter-spacing: -0.03em;
+
+    /* Radius scale: controls 8, cards 12, panels 16 */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+
+    /* Depth: one strategy (soft navy-tinted shadows; hairlines for dividers) */
+    --shadow-raise: 0 0 0 1px rgb(19 33 46 / 0.06), 0 1px 2px -1px rgb(19 33 46 / 0.08), 0 2px 6px rgb(19 33 46 / 0.04);
+    --shadow-float: 0 0 0 1px rgb(19 33 46 / 0.06), 0 2px 6px rgb(19 33 46 / 0.06), 0 12px 28px -12px rgb(19 33 46 / 0.22);
+    --shadow-overlay: 0 0 0 1px rgb(19 33 46 / 0.06), 0 24px 64px -16px rgb(8 19 31 / 0.38);
+
+    /* Motion curves (Tailwind ease-* utilities read these) */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root {
+    /* Motion durations: feedback, state, overlay */
+    --dur-press: 110ms;
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --dur-overlay: 300ms;
+
+    /* Shell geometry */
+    --rail-w: 16.5rem;
+    --rail-w-collapsed: 5rem;
+    --rail-current: var(--rail-w);
+    --topbar-h: 3.5rem;
+    --bottombar-h: 4rem;
+    --content-max: 75rem;
+    --gutter: 1rem;
+
+    /* Restrained glass for bars that float over scrolling content */
+    --glass-canvas: rgb(246 244 239 / 0.8);
+    --glass-sheet: rgb(252 251 248 / 0.86);
+    --glass-blur: blur(14px) saturate(1.35);
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --topbar-h: 4rem;
+        --gutter: 1.5rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --gutter: 2rem;
+    }
+}
+
+:root[data-rail='collapsed'] {
+    --rail-current: var(--rail-w-collapsed);
+}
