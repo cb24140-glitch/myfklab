@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Module1\Equipment\EquipmentController;
 use App\Http\Controllers\Module1\Equipment\EquipmentQrController;
+use App\Http\Controllers\Module1\Profile\ProfileController;
 use App\Http\Controllers\Module1\Users\UserController;
 use App\Http\Controllers\Module1\Verification\StudentVerificationController;
 use App\Http\Controllers\Module1\Verification\VerificationReviewController;
@@ -15,6 +16,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::name('m1.')->group(function () {
     // Every signed-in role
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::get('/users/{user}/photo', [ProfileController::class, 'photo'])->name('users.photo');
+
     Route::get('/equipment/qr/{reference}', [EquipmentQrController::class, 'identify'])
         ->where('reference', '[A-Za-z0-9\-%]+')
         ->name('equipment.identify');

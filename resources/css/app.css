@@ -11,6 +11,9 @@
 @import './design-system/transitions.css';
 @import './design-system/dark.css';
 
+/* Module pages that need more than the shared components */
+@import './module1/profile.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
