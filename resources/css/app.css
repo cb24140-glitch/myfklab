@@ -1,12 +1,18 @@
 @import 'tailwindcss';
 
+/* The same self-hosted Newsreader, Geist and Geist Mono faces as the public pages. */
+@import './public/fonts.css';
+
+/* MyFKLab design system (tokens, base, components, shell, transitions, dark theme) */
+@import './design-system/tokens.css';
+@import './design-system/base.css';
+@import './design-system/components.css';
+@import './design-system/shell.css';
+@import './design-system/transitions.css';
+@import './design-system/dark.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
 @source "../**/*.js";
 @source "../**/*.vue";
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
