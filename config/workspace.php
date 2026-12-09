@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Services\Module1\Attention\PendingAccounts;
+use App\Services\Module1\Attention\PendingVerifications;
+use App\Services\Module1\Attention\VerificationOutcome;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,9 +24,15 @@ use App\Models\User;
 return [
 
     'attention' => [
-        User::ROLE_SYSTEM_ADMINISTRATOR => [],
-        User::ROLE_LAB_TECHNICAL_STAFF => [],
-        User::ROLE_STUDENT => [],
+        User::ROLE_SYSTEM_ADMINISTRATOR => [
+            PendingAccounts::class,
+        ],
+        User::ROLE_LAB_TECHNICAL_STAFF => [
+            PendingVerifications::class,
+        ],
+        User::ROLE_STUDENT => [
+            VerificationOutcome::class,
+        ],
     ],
 
     'dashboard_sections' => [

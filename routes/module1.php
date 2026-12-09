@@ -3,6 +3,8 @@
 use App\Http\Controllers\Module1\Equipment\EquipmentController;
 use App\Http\Controllers\Module1\Equipment\EquipmentQrController;
 use App\Http\Controllers\Module1\Users\UserController;
+use App\Http\Controllers\Module1\Verification\StudentVerificationController;
+use App\Http\Controllers\Module1\Verification\VerificationReviewController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -30,5 +32,22 @@ Route::name('m1.')->group(function () {
         Route::resource('equipment', EquipmentController::class)->parameters(['equipment' => 'equipment']);
         Route::get('/equipment/{equipment}/label', [EquipmentQrController::class, 'label'])->name('equipment.label');
         Route::get('/qr-lookup', [EquipmentQrController::class, 'lookup'])->name('qr.lookup');
+
+        Route::get('/verifications', [VerificationReviewController::class, 'index'])->name('verifications.index');
+        Route::get('/verifications/{verification}', [VerificationReviewController::class, 'show'])->name('verifications.show');
+        Route::post('/verifications/{verification}/approve', [VerificationReviewController::class, 'approve'])->name('verifications.approve');
+        Route::post('/verifications/{verification}/reject', [VerificationReviewController::class, 'reject'])->name('verifications.reject');
+        Route::get('/verifications/{verification}/documents/{document}', [VerificationReviewController::class, 'document'])
+            ->whereIn('document', ['student_id_document', 'course_enrollment_document'])
+            ->name('verifications.document');
+    });
+
+    // Student
+    Route::middleware('role:'.User::ROLE_STUDENT)->prefix('student')->group(function () {
+        Route::get('/verification', [StudentVerificationController::class, 'index'])->name('verification.index');
+        Route::post('/verification', [StudentVerificationController::class, 'store'])->name('verification.store');
+        Route::get('/verification/{verification}/documents/{document}', [StudentVerificationController::class, 'document'])
+            ->whereIn('document', ['student_id_document', 'course_enrollment_document'])
+            ->name('verification.document');
     });
 });
