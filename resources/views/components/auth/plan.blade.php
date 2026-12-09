@@ -5,7 +5,7 @@
     $chosenDesk = 10;
 @endphp
 
-<div class="auth-plan" data-auth-plan aria-hidden="true">
+<div class="auth-plan hidden lg:block lg:w-[min(100%,34rem)] lg:mt-auto lg:pt-10" data-auth-plan aria-hidden="true">
     {{-- Cropped to the walls, so the room lines up with the text above it. --}}
     <svg viewBox="28 28 505 324" focusable="false">
         <defs>
