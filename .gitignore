@@ -21,3 +21,5 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+# Personal Claude Code settings; shared project settings in .claude/ stay committable.
+/.claude/settings.local.json
