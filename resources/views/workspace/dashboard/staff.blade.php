@@ -28,6 +28,29 @@
     $decided = (int) ($verificationSummary[Verification::STATUS_APPROVED] ?? 0) + (int) ($verificationSummary[Verification::STATUS_REJECTED] ?? 0);
     $verificationTotal = (int) $verificationSummary->sum();
     $labMax = max(1, (int) $labs->max('total'));
+
+    // Availability donut: each status is an arc whose length is its exact share of all items (pathLength 100).
+    $statusStroke = fn ($row): string => match ($statusBar($row)) {
+        'bg-meter' => 'stroke-meter',
+        'bg-warn' => 'stroke-warn',
+        'bg-bad' => 'stroke-bad',
+        default => 'stroke-meter-neutral',
+    };
+    $arcs = [];
+    $start = 0.0;
+    foreach ($equipmentCount ? $availabilityRows : [] as $row) {
+        $share = $row->total / $equipmentCount * 100;
+        // A hairline gap separates arcs; it is taken from the arc's end, so where each arc starts stays exact.
+        $gap = $availabilityRows->count() > 1 && $share > 1.2 ? 0.6 : 0;
+        $arcs[] = ['row' => $row, 'share' => $share, 'start' => $start, 'length' => $share - $gap];
+        $start += $share;
+    }
+    $availablePercent = $equipmentCount ? round($availableCount / $equipmentCount * 100) : 0;
+    $donutSummary = $availabilityRows->map(fn ($row) => $row->total.' '.$row->equipment_availability_status.' ('.round($row->total / max(1, $equipmentCount) * 100).'%)')->implode(', ');
+
+    // Equipment by lab: horizontal bars scaled to the largest lab, value printed at the end of each row.
+    $labRow = 40;
+    $labSummary = $labs->map(fn ($lab) => $lab->venue_name.': '.$lab->total)->implode(', ');
     $registrationMax = max(1, (int) $registrations->max('total'));
 @endphp
 
@@ -191,40 +214,55 @@
                 @if ($equipmentCount === 0)
                     <p class="mt-4 text-sm text-ink-soft">No equipment registered. Registered items and their availability appear here.</p>
                 @else
-                    <div class="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-meter-track" role="img" aria-label="Equipment by availability" aria-describedby="availability-legend">
-                        @foreach ($availabilityRows as $row)
-                            <span class="{{ $statusBar($row) }} block h-full first:rounded-l-full last:rounded-r-full" style="width: {{ round($row->total / $equipmentCount * 100, 1) }}%"></span>
-                        @endforeach
+                    <div class="mt-5 flex items-center gap-5">
+                        <figure class="relative size-28 flex-none">
+                            <svg viewBox="0 0 120 120" class="size-full -rotate-90" role="img" aria-labelledby="availability-chart-title">
+                                <title id="availability-chart-title">Equipment by availability: {{ $donutSummary }}.</title>
+                                <circle cx="60" cy="60" r="48" fill="none" stroke-width="14" class="stroke-meter-track" />
+                                @foreach ($arcs as $arc)
+                                    <circle cx="60" cy="60" r="48" fill="none" stroke-width="14" pathLength="100"
+                                        class="{{ $statusStroke($arc['row']) }}"
+                                        stroke-dasharray="{{ round($arc['length'], 3) }} {{ round(100 - $arc['length'], 3) }}"
+                                        stroke-dashoffset="{{ round(-$arc['start'], 3) }}" />
+                                @endforeach
+                            </svg>
+                            <figcaption class="absolute inset-0 grid place-content-center text-center" aria-hidden="true">
+                                <span class="num text-xl leading-none font-semibold">{{ $availablePercent }}%</span>
+                                <span class="mt-1 text-[0.6875rem] leading-none text-ink-faint">available</span>
+                            </figcaption>
+                        </figure>
+                        <ul id="availability-legend" class="grid min-w-0 flex-1 gap-2.5">
+                            @foreach ($availabilityRows as $row)
+                                <li class="flex items-center gap-2.5 text-sm">
+                                    <span class="{{ $statusBar($row) }} block size-2 flex-none rounded-full" aria-hidden="true"></span>
+                                    <span class="flex-1 text-ink-soft">{{ $row->equipment_availability_status }}</span>
+                                    <span class="num font-medium">{{ $row->total }}</span>
+                                    <span class="num w-10 text-right text-xs text-ink-faint">{{ round($row->total / $equipmentCount * 100) }}%</span>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                    <ul id="availability-legend" class="mt-4 grid gap-2.5">
-                        @foreach ($availabilityRows as $row)
-                            <li class="flex items-center gap-2.5 text-sm">
-                                <span class="{{ $statusBar($row) }} block size-2 flex-none rounded-full" aria-hidden="true"></span>
-                                <span class="flex-1 text-ink-soft">{{ $row->equipment_availability_status }}</span>
-                                <span class="num font-medium">{{ $row->total }}</span>
-                                <span class="num w-10 text-right text-xs text-ink-faint">{{ round($row->total / $equipmentCount * 100) }}%</span>
-                            </li>
-                        @endforeach
-                    </ul>
                 @endif
             </div>
 
             @if ($labs->isNotEmpty())
                 <div class="border-t border-hairline-strong pt-5">
-                    <h3 class="text-sm font-medium">By lab</h3>
-                    <ul class="mt-3 grid gap-3">
-                        @foreach ($labs as $lab)
-                            <li class="grid gap-1.5">
-                                <div class="flex items-baseline justify-between gap-3 text-sm">
-                                    <span class="truncate text-ink-soft">{{ $lab->venue_name }}</span>
-                                    <span class="num font-medium">{{ $lab->total }}</span>
-                                </div>
-                                <span class="block h-1 rounded-full bg-sheet" aria-hidden="true">
-                                    <span class="block h-full rounded-full bg-meter-neutral" style="width: {{ round($lab->total / $labMax * 100) }}%"></span>
-                                </span>
-                            </li>
+                    <h3 class="text-sm font-medium">Equipment by lab</h3>
+                    <svg class="mt-3 block w-full overflow-visible" height="{{ $labs->count() * $labRow - 8 }}" role="img" aria-labelledby="labs-chart-title">
+                        <title id="labs-chart-title">Equipment by lab, in registered units: {{ $labSummary }}.</title>
+                        @foreach ($labs as $i => $lab)
+                            @php($y = $i * $labRow)
+                            <g>
+                                @if (mb_strlen($lab->venue_name) > 30)<title>{{ $lab->venue_name }}</title>@endif
+                                <text x="0" y="{{ $y + 13 }}" class="fill-ink-soft text-sm">{{ \Illuminate\Support\Str::limit($lab->venue_name, 30) }}</text>
+                                <text x="100%" y="{{ $y + 13 }}" text-anchor="end" class="num fill-ink text-sm font-medium">{{ $lab->total }}</text>
+                                <rect x="0" y="{{ $y + 21 }}" width="100%" height="8" rx="4" class="fill-sheet" />
+                                @if ($lab->total > 0)
+                                    <rect x="0" y="{{ $y + 21 }}" width="{{ round($lab->total / $labMax * 100, 2) }}%" height="8" rx="4" class="fill-meter-neutral" />
+                                @endif
+                            </g>
                         @endforeach
-                    </ul>
+                    </svg>
                 </div>
             @endif
 
