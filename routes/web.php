@@ -35,4 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:'.User::ROLE_SYSTEM_ADMINISTRATOR)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
     });
+
+    // Each module keeps its routes in its own file (routes/moduleN.php), loaded here inside "auth".
+    require __DIR__.'/module1.php';
 });
