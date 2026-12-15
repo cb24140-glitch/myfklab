@@ -7,6 +7,7 @@ use App\Models\PenaltyRule;
 use App\Models\User;
 use App\Support\Workspace\Attention;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PenaltyManagementTest extends TestCase
@@ -224,5 +225,155 @@ class PenaltyManagementTest extends TestCase
             'default_fine_amount' => '0.00',
             'suspension_days' => 3,
         ])->assertSessionHasErrors('violation_type');
+    }
+
+    public function test_soft_deleted_students_cannot_receive_new_penalties(): void
+    {
+        $admin = User::factory()->administrator()->create();
+        $student = User::factory()->create();
+        $rule = $this->rule();
+        $student->delete();
+
+        $this->actingAs($admin)
+            ->post(route('m4.penalties.store'), [
+                'user_id' => $student->user_id,
+                'rule_id' => $rule->rule_id,
+            ])->assertSessionHasErrors('user_id');
+
+        $this->assertSame(0, Penalty::query()->count());
+    }
+
+    public function test_only_admin_can_resolve_active_penalties_and_resolution_is_preserved(): void
+    {
+        $admin = User::factory()->administrator()->create();
+        $otherAdmin = User::factory()->administrator()->create();
+        $staff = User::factory()->staff()->create();
+        $student = User::factory()->create();
+        $rule = $this->rule();
+
+        foreach (['clear' => 'cleared', 'waive' => 'waived'] as $action => $status) {
+            $penalty = $this->penalty($student, $rule);
+            $url = route('m4.admin.penalties.'.$action, $penalty);
+            $detail = route('m4.penalties.show', $penalty);
+
+            $this->actingAs($staff)->post($url)->assertForbidden();
+            $this->actingAs($student)->post($url)->assertForbidden();
+            $this->assertSame('active', $penalty->fresh()->penalty_status);
+
+            $this->actingAs($admin)->from($detail)->post($url)
+                ->assertRedirect($detail)->assertSessionHasNoErrors();
+
+            $resolved = $penalty->fresh();
+            $this->assertSame($status, $resolved->penalty_status);
+            $this->assertSame($admin->user_id, $resolved->resolved_by);
+            $this->assertNotNull($resolved->resolved_at);
+
+            $this->actingAs($otherAdmin)->from($detail)->post($url)
+                ->assertSessionHasErrors('form');
+            $opposite = $action === 'clear' ? 'waive' : 'clear';
+            $this->from($detail)->post(route('m4.admin.penalties.'.$opposite, $penalty))
+                ->assertSessionHasErrors('form');
+
+            $unchanged = $penalty->fresh();
+            $this->assertSame($status, $unchanged->penalty_status);
+            $this->assertSame($admin->user_id, $unchanged->resolved_by);
+            $this->assertEquals($resolved->resolved_at, $unchanged->resolved_at);
+
+            // Clear flash errors between the independent resolution cases.
+            $this->flushSession();
+        }
+    }
+
+    public function test_admin_can_update_a_rule_without_changing_its_unique_name(): void
+    {
+        $admin = User::factory()->administrator()->create();
+        $rule = $this->rule();
+        $other = $this->rule(['violation_type' => 'no_show']);
+        $payload = [
+            'violation_type' => $rule->violation_type,
+            'default_penalty_points' => 9,
+            'default_fine_amount' => '12.50',
+            'suspension_days' => 2,
+        ];
+
+        $this->actingAs($admin)->from(route('m4.admin.rules.index'))
+            ->put(route('m4.admin.rules.update', $rule), $payload)
+            ->assertRedirect(route('m4.admin.rules.index'))
+            ->assertSessionHasNoErrors();
+
+        $updated = $rule->fresh();
+        $this->assertSame(9, $updated->default_penalty_points);
+        $this->assertSame('12.50', $updated->default_fine_amount);
+        $this->assertSame(2, $updated->suspension_days);
+
+        $this->put(route('m4.admin.rules.update', $rule), array_merge($payload, [
+            'violation_type' => $other->violation_type,
+        ]))->assertSessionHasErrors('violation_type');
+
+        $this->assertSame('late_return', $rule->fresh()->violation_type);
+    }
+
+    public function test_booking_and_borrowing_references_must_belong_to_the_penalty_recipient(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $student = User::factory()->create();
+        $owner = User::factory()->create();
+        $rule = $this->rule();
+
+        $venue = DB::table('LabVenue')->insertGetId([
+            'venue_name' => 'Penalty reference test lab',
+            'venue_type' => 'Lab',
+            'venue_location' => 'Test location',
+            'venue_capacity' => 10,
+        ], 'venue_id');
+        $space = DB::table('LabSpace')->insertGetId([
+            'space_number' => 'T-01',
+            'space_type' => 'Desk',
+            'venue_id' => $venue,
+        ], 'space_id');
+        $equipment = DB::table('Equipment')->insertGetId([
+            'equipment_name' => 'Test equipment',
+            'equipment_specifications' => 'Test specifications',
+            'equipment_owner' => 'Faculty',
+            'venue_id' => $venue,
+            'equipment_availability_status' => 'Available',
+            'equipment_QrCode' => 'M4-TEST-EQUIPMENT',
+            'registered_by' => $staff->user_id,
+        ], 'equipment_id');
+        $booking = DB::table('SlotBooking')->insertGetId([
+            'booking_date' => today()->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '10:00:00',
+            'qr_code' => 'M4-TEST-BOOKING',
+            'user_id' => $owner->user_id,
+            'space_id' => $space,
+        ], 'booking_id');
+        $borrowing = DB::table('BorrowingRequest')->insertGetId([
+            'request_date' => today()->toDateString(),
+            'expected_return_at' => today()->addDay()->toDateString(),
+            'qr_code' => 'M4-TEST-REQUEST',
+            'user_id' => $owner->user_id,
+            'equipment_id' => $equipment,
+        ], 'request_id');
+
+        $payload = [
+            'user_id' => $student->user_id,
+            'rule_id' => $rule->rule_id,
+            'booking_id' => $booking,
+            'request_id' => $borrowing,
+        ];
+
+        $this->actingAs($staff)->post(route('m4.penalties.store'), $payload)
+            ->assertSessionHasErrors(['booking_id', 'request_id']);
+        $this->assertSame(0, Penalty::query()->count());
+
+        $this->post(route('m4.penalties.store'), array_merge($payload, [
+            'user_id' => $owner->user_id,
+        ]))->assertRedirect(route('m4.penalties.index'))->assertSessionHasNoErrors();
+
+        $penalty = Penalty::query()->firstOrFail();
+        $this->assertEquals($booking, $penalty->booking_id);
+        $this->assertEquals($borrowing, $penalty->request_id);
+        $this->assertEquals($owner->user_id, $penalty->user_id);
     }
 }

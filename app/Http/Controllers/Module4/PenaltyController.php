@@ -10,6 +10,7 @@ use App\Models\PenaltyRule;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PenaltyController extends Controller
@@ -152,24 +153,36 @@ class PenaltyController extends Controller
 
     public function clear(Request $request, Penalty $penalty): RedirectResponse
     {
-        $penalty->update([
-            'penalty_status' => 'cleared',
-            'resolved_by' => $request->user()->user_id,
-            'resolved_at' => now(),
-        ]);
+        $this->resolveActivePenalty($request, $penalty, 'cleared');
 
         return back()->with('status', 'Penalty marked as cleared.');
     }
 
     public function waive(Request $request, Penalty $penalty): RedirectResponse
     {
-        $penalty->update([
-            'penalty_status' => 'waived',
-            'resolved_by' => $request->user()->user_id,
-            'resolved_at' => now(),
-        ]);
+        $this->resolveActivePenalty($request, $penalty, 'waived');
 
         return back()->with('status', 'Penalty marked as waived.');
+    }
+
+    private function resolveActivePenalty(Request $request, Penalty $penalty, string $status): void
+    {
+        // A conditional update prevents repeated or concurrent resolutions from
+        // overwriting the original status, resolver or resolution timestamp.
+        $updated = Penalty::query()
+            ->whereKey($penalty->getKey())
+            ->where('penalty_status', 'active')
+            ->update([
+                'penalty_status' => $status,
+                'resolved_by' => $request->user()->user_id,
+                'resolved_at' => now(),
+            ]);
+
+        if ($updated !== 1) {
+            throw ValidationException::withMessages([
+                'form' => 'Only an active penalty can be cleared or waived.',
+            ]);
+        }
     }
 
     public function rulesIndex(): View

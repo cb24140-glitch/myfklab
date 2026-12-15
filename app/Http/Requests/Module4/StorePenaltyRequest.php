@@ -29,7 +29,7 @@ class StorePenaltyRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('User', 'user_id')
-                    ->where(fn ($query) => $query->where('role', User::ROLE_STUDENT)),
+                    ->where(fn ($query) => $query->where('role', User::ROLE_STUDENT)->whereNull('deleted_at')),
             ],
             'rule_id' => ['bail', 'required', 'integer', 'exists:PenaltyRules,rule_id'],
             'booking_id' => [

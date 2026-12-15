@@ -11,10 +11,6 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))
-        <div class="card mb-4 px-5 py-3.5 text-sm">{{ session('status') }}</div>
-    @endif
-
     <section class="card" aria-label="Penalty register">
         <form method="GET" action="{{ route('m4.penalties.index') }}" class="grid gap-3 px-5 pb-4 pt-5 sm:grid-cols-2 md:px-6 lg:flex lg:flex-wrap lg:items-end" role="search">
             <x-ui.field label="Search" for="penalty-search" class="lg:w-72">
