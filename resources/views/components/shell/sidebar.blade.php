@@ -2,12 +2,13 @@
 
 {{-- Role navigation. Rendered twice: in the desktop rail and in the tablet drawer ($context keeps ids unique). --}}
 <div class="rail">
-    <a href="{{ $homeUrl }}" class="rail-brand" aria-label="MyFKLab home">
+    <a href="{{ $homeUrl }}" class="rail-brand" aria-label="MyFKLab home · UMPSA">
         <x-shell.mark class="brand-mark" />
         <span class="brand-word" aria-hidden="true" translate="no">
             <span class="brand-name">MyFKLab</span>
             <span class="brand-unit">Faculty of Computing</span>
         </span>
+        <img src="{{ asset('images/umpsa-logo.webp') }}" alt="" class="brand-umpsa-logo" width="28" height="41" decoding="async">
     </a>
 
     <nav class="rail-scroll" aria-label="Main">

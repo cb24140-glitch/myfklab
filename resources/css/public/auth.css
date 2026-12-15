@@ -56,6 +56,14 @@
     view-transition-name: auth-brand;
 }
 
+.auth-umpsa-logo {
+    display: block;
+    width: auto;
+    height: 2.5rem;
+    flex: none;
+    object-fit: contain;
+}
+
 .auth-mark rect {
     fill: rgb(143 211 193 / 0.1);
     stroke: rgb(143 211 193 / 0.55);
