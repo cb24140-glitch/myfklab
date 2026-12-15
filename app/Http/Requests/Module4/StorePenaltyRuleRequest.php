@@ -4,6 +4,7 @@ namespace App\Http\Requests\Module4;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePenaltyRuleRequest extends FormRequest
 {
@@ -16,8 +17,16 @@ class StorePenaltyRuleRequest extends FormRequest
 
     public function rules(): array
     {
+        $rule = $this->route('rule');
+
         return [
-            'violation_type' => ['required', 'string', 'max:150'],
+            // PenaltyRules.violation_type is VARCHAR(50) and UNIQUE in the frozen schema.
+            'violation_type' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('PenaltyRules', 'violation_type')->ignore($rule?->rule_id, 'rule_id'),
+            ],
             'description' => ['nullable', 'string', 'max:1000'],
             'default_penalty_points' => ['required', 'integer', 'min:0'],
             'default_fine_amount' => ['required', 'numeric', 'min:0'],
