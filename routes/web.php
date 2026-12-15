@@ -38,8 +38,6 @@ Route::middleware('auth')->group(function () {
 
     // Each module keeps its routes in its own file (routes/moduleN.php), loaded here inside "auth".
     require __DIR__.'/module1.php';
-    require __DIR__.'/module2.php';
-    require __DIR__.'/module3.php';
     require __DIR__.'/module4.php';
 
 });
