@@ -12,7 +12,6 @@
                 <svg class="l-mark" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="9" /><path d="M9.5 21.5v-11l6.5 6.5 6.5-6.5v11" /></svg>
                 <span class="l-word text-[1.5rem] font-[680] tracking-[-0.045em]">MyFKLab<span>.</span></span>
                 <span class="l-unit hidden ml-2 pl-[1.1rem] text-(--soft) text-[0.75rem] font-semibold tracking-[0.12em] leading-[1.35] uppercase min-[70rem]:block" aria-hidden="true"><span>Faculty of Computing</span><span>UMPSA</span></span>
-                <img src="{{ asset('images/umpsa-logo.webp') }}" alt="" class="l-umpsa-logo" width="28" height="41" decoding="async">
             </a>
             <nav class="l-nav hidden gap-9 ml-auto min-[60rem]:flex" aria-label="Main">
                 <a href="#experience" :aria-current="section === 'experience' ? 'true' : null">The experience</a>

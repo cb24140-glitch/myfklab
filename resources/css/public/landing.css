@@ -82,14 +82,6 @@
     display: block;
 }
 
-.l-umpsa-logo {
-    display: block;
-    width: auto;
-    height: 2.5rem;
-    flex: none;
-    object-fit: contain;
-}
-
 .l-nav a {
     position: relative;
     color: var(--text);

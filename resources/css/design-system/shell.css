@@ -83,10 +83,11 @@
     }
 
     .brand-mark {
-        --mark-bg: var(--color-navy-800);
-        --mark-line: rgb(159 224 201 / 0.35);
-        --mark-ink: var(--color-mint-200);
+        display: block;
+        width: auto;
+        height: 2.5rem;
         flex: none;
+        object-fit: contain;
     }
 
     .brand-word {
@@ -106,15 +107,6 @@
         font-size: var(--text-2xs);
         color: var(--color-rail-ink-faint);
         white-space: nowrap;
-    }
-
-    .brand-umpsa-logo {
-        display: block;
-        width: auto;
-        height: 2.5rem;
-        flex: none;
-        object-fit: contain;
-        margin-inline-start: auto;
     }
 
     .rail-scroll {
@@ -266,8 +258,7 @@
         }
 
         :root[data-rail='collapsed'] .shell-rail .brand-word,
-        :root[data-rail='collapsed'] .shell-rail .rail-person,
-        :root[data-rail='collapsed'] .shell-rail .brand-umpsa-logo {
+        :root[data-rail='collapsed'] .shell-rail .rail-person {
             display: none;
         }
 
