@@ -40,7 +40,7 @@
             </div>
             <div>
                 <dt class="text-xs text-ink-faint">Student</dt>
-                <dd class="mt-1 font-medium">{{ $penalty->user?->name ?? '—' }}</dd>
+                <dd class="mt-1 font-medium">{{ $penalty->user?->full_name ?? '—' }}</dd>
             </div>
             <div>
                 <dt class="text-xs text-ink-faint">Violation rule</dt>
@@ -64,12 +64,12 @@
             </div>
             <div>
                 <dt class="text-xs text-ink-faint">Issued by</dt>
-                <dd class="mt-1">{{ $penalty->issuer?->name ?? '—' }} @if($penalty->issued_at) ({{ $penalty->issued_at->format('Y-m-d H:i') }}) @endif</dd>
+                <dd class="mt-1">{{ $penalty->issuer?->full_name ?? '—' }} @if($penalty->issued_at) ({{ $penalty->issued_at->format('Y-m-d H:i') }}) @endif</dd>
             </div>
             @if ($penalty->resolved_at)
                 <div>
                     <dt class="text-xs text-ink-faint">Resolved by</dt>
-                    <dd class="mt-1">{{ $penalty->resolver?->name ?? '—' }} ({{ $penalty->resolved_at->format('Y-m-d H:i') }})</dd>
+                    <dd class="mt-1">{{ $penalty->resolver?->full_name ?? '—' }} ({{ $penalty->resolved_at->format('Y-m-d H:i') }})</dd>
                 </div>
             @endif
         </dl>
