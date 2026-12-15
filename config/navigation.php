@@ -35,7 +35,7 @@ return [
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
 
             // --- Module 4: Penalty Management ---
-            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
+            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
         ],
 
         User::ROLE_STUDENT => [
@@ -44,7 +44,7 @@ return [
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
 
             // --- Module 4: Penalty Management ---
-            ['key' => 'my-penalties', 'label' => 'My penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.student.penalties.index'],
+            ['key' => 'my-penalties', 'label' => 'My penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.student.penalties.index'],
         ],
 
         User::ROLE_SYSTEM_ADMINISTRATOR => [
@@ -53,9 +53,9 @@ return [
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
 
             // --- Module 4: Penalty Management ---
-            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
-            ['key' => 'penalty-rules', 'label' => 'Penalty rules', 'short' => 'Rules', 'icon' => 'scale', 'group' => 'workspace', 'route' => 'm4.admin.rules.index'],
-            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'bar-chart-2', 'group' => 'workspace', 'route' => 'm4.admin.reports.index'],
+            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
+            ['key' => 'penalty-rules', 'label' => 'Penalty rules', 'short' => 'Rules', 'icon' => 'file-text', 'group' => 'workspace', 'route' => 'm4.admin.rules.index'],
+            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'clock', 'group' => 'workspace', 'route' => 'm4.admin.reports.index'],
         ],
 
     ],
