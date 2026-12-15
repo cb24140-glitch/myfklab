@@ -23,7 +23,12 @@ class PenaltyController extends Controller
         ];
 
         $query = Penalty::query()
-            ->with(['user', 'rule', 'issuer', 'resolver'])
+            ->with([
+                'user' => fn ($query) => $query->withTrashed(),
+                'rule',
+                'issuer' => fn ($query) => $query->withTrashed(),
+                'resolver' => fn ($query) => $query->withTrashed(),
+            ])
             ->when($filters['status'] !== '' && in_array($filters['status'], Penalty::STATUSES, true), function ($q) use ($filters) {
                 $q->where('penalty_status', $filters['status']);
             })
@@ -35,12 +40,15 @@ class PenaltyController extends Controller
                 $q->where(function ($sub) use ($search) {
                     $sub->where('qr_code', 'like', "%{$search}%")
                         ->orWhere('penalty_id', $search)
-                        ->orWhereHas('user', function ($u) use ($search) {
-                            $u->where('name', 'like', "%{$search}%")
-                                ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhereHas('user', function ($userQuery) use ($search) {
+                            // Historical penalties remain searchable after a student's soft deletion.
+                            $userQuery->withTrashed()->where(function ($identity) use ($search) {
+                                $identity->where('full_name', 'like', "%{$search}%")
+                                    ->orWhere('email', 'like', "%{$search}%");
+                            });
                         })
-                        ->orWhereHas('rule', function ($r) use ($search) {
-                            $r->where('violation_type', 'like', "%{$search}%");
+                        ->orWhereHas('rule', function ($ruleQuery) use ($search) {
+                            $ruleQuery->where('violation_type', 'like', "%{$search}%");
                         });
                 });
             });
@@ -64,7 +72,11 @@ class PenaltyController extends Controller
 
         $penalties = Penalty::query()
             ->where('user_id', $user->user_id)
-            ->with(['rule', 'issuer', 'resolver'])
+            ->with([
+                'rule',
+                'issuer' => fn ($query) => $query->withTrashed(),
+                'resolver' => fn ($query) => $query->withTrashed(),
+            ])
             ->when($status !== '' && in_array($status, Penalty::STATUSES, true), function ($q) use ($status) {
                 $q->where('penalty_status', $status);
             })
@@ -80,7 +92,7 @@ class PenaltyController extends Controller
     {
         $students = User::query()
             ->where('role', User::ROLE_STUDENT)
-            ->orderBy('name')
+            ->orderBy('full_name')
             ->get();
 
         $rules = PenaltyRule::query()->orderBy('violation_type')->get();
@@ -126,7 +138,14 @@ class PenaltyController extends Controller
             abort(403);
         }
 
-        $penalty->load(['user', 'rule', 'slotBooking', 'borrowingRequest', 'issuer', 'resolver']);
+        $penalty->load([
+            'user' => fn ($query) => $query->withTrashed(),
+            'rule',
+            'slotBooking',
+            'borrowingRequest',
+            'issuer' => fn ($query) => $query->withTrashed(),
+            'resolver' => fn ($query) => $query->withTrashed(),
+        ]);
 
         return view('module4.penalties.show', compact('penalty'));
     }
