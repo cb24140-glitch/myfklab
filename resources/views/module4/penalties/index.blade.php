@@ -71,7 +71,7 @@
                             <tr>
                                 <td data-stack="tag"><x-ui.asset-tag label="Penalty QR">{{ $penalty->qr_code ?? ('PEN-' . $penalty->penalty_id) }}</x-ui.asset-tag></td>
                                 <td data-stack="main">
-                                    <a href="{{ route('m4.penalties.show', $penalty) }}" class="font-medium hover:underline">{{ $penalty->user?->name ?? 'Unknown User' }}</a>
+                                    <a href="{{ route('m4.penalties.show', $penalty) }}" class="font-medium hover:underline">{{ $penalty->user?->full_name ?? 'Unknown User' }}</a>
                                     <span class="block text-xs text-ink-faint md:hidden">{{ $penalty->rule?->violation_type }}</span>
                                 </td>
                                 <td class="cell-muted hidden md:table-cell">{{ $penalty->rule?->violation_type ?? '—' }}</td>
