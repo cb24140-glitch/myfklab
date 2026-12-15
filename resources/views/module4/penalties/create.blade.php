@@ -14,7 +14,7 @@
                     <option value="">Select student</option>
                     @foreach ($students as $student)
                         <option value="{{ $student->user_id }}" @selected((string) old('user_id') === (string) $student->user_id)>
-                            {{ $student->name }} ({{ $student->email }})
+                            {{ $student->full_name }} ({{ $student->email }})
                         </option>
                     @endforeach
                 </select>
