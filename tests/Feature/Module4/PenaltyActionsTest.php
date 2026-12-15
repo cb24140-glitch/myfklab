@@ -1,16 +1,16 @@
 <?php
 
-namespace Tests\\Feature\\Module4;
+namespace Tests\Feature\Module4;
 
-use App\\Models\\Penalty;
-use App\\Models\\PenaltyRule;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Penalty;
+use App\Models\PenaltyRule;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class PenaltyActionsTest extends TestCase
 {
-    // RefreshDatabase is protected by Tests\\TestCase and can only target myfklab_testing.
+    // RefreshDatabase is protected by Tests\TestCase and can only target myfklab_testing.
     use RefreshDatabase;
 
     private function createRule(): PenaltyRule
