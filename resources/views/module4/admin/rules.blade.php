@@ -1,6 +1,10 @@
 <x-layouts.workspace title="Penalty rules" current="penalty-rules">
     <x-ui.page-header title="Penalty rules" description="Configure default penalty points, fine amounts, and suspension days per violation type." />
 
+    @if (session('status'))
+        <div class="card mb-4 px-5 py-3.5 text-sm">{{ session('status') }}</div>
+    @endif
+
     <section class="card mb-6 p-5 md:p-6" aria-label="Add penalty rule">
         <h2 class="text-base font-semibold">Add new penalty rule</h2>
         <form method="POST" action="{{ route('m4.admin.rules.store') }}" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

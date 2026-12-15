@@ -24,6 +24,10 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    @if (session('status'))
+        <div class="card mb-4 px-5 py-3.5 text-sm">{{ session('status') }}</div>
+    @endif
+
     <section class="card p-5 md:p-6" aria-label="Penalty details">
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
