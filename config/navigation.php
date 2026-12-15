@@ -33,18 +33,29 @@ return [
             ['key' => 'qr-lookup', 'label' => 'QR lookup', 'short' => 'QR lookup', 'icon' => 'qr-code', 'group' => 'workspace', 'route' => 'm1.qr.lookup'],
             ['key' => 'verifications', 'label' => 'Verification review', 'short' => 'Reviews', 'icon' => 'clipboard-check', 'group' => 'workspace', 'route' => 'm1.verifications.index'],
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
+
+            // --- Module 4: Penalty Management ---
+            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
         ],
 
         User::ROLE_STUDENT => [
             ['key' => 'dashboard', 'label' => 'Dashboard', 'short' => 'Dashboard', 'icon' => 'dashboard', 'group' => 'workspace', 'route' => 'student.dashboard'],
             ['key' => 'verification', 'label' => 'Borrowing verification', 'short' => 'Verification', 'icon' => 'shield-check', 'group' => 'workspace', 'route' => 'm1.verification.index'],
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
+
+            // --- Module 4: Penalty Management ---
+            ['key' => 'my-penalties', 'label' => 'My penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.student.penalties.index'],
         ],
 
         User::ROLE_SYSTEM_ADMINISTRATOR => [
             ['key' => 'dashboard', 'label' => 'Dashboard', 'short' => 'Dashboard', 'icon' => 'dashboard', 'group' => 'workspace', 'route' => 'admin.dashboard'],
             ['key' => 'users', 'label' => 'User management', 'short' => 'Users', 'icon' => 'users', 'group' => 'workspace', 'route' => 'm1.users.index'],
             ['key' => 'profile', 'label' => 'My profile', 'short' => 'Profile', 'icon' => 'user', 'group' => 'account', 'route' => 'm1.profile.show'],
+
+            // --- Module 4: Penalty Management ---
+            ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert-triangle', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
+            ['key' => 'penalty-rules', 'label' => 'Penalty rules', 'short' => 'Rules', 'icon' => 'scale', 'group' => 'workspace', 'route' => 'm4.admin.rules.index'],
+            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'bar-chart-2', 'group' => 'workspace', 'route' => 'm4.admin.reports.index'],
         ],
 
     ],
