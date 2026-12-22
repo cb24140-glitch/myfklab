@@ -9,7 +9,7 @@
     <header class="l-top sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)]" id="topbar" :class="{ 'is-menu-open': menuOpen }" @keydown.escape="menuOpen && closeMenu(true)" @keydown.tab="menuOpen && trapMenu($event)">
         <div class="l-top-inner flex items-center gap-8 h-21 my-0 mx-(--gutter)">
             <a href="#top" class="l-brand flex items-center gap-3 text-(--text) no-underline" aria-label="MyFKLab home">
-                <svg class="l-mark" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="9" /><path d="M9.5 21.5v-11l6.5 6.5 6.5-6.5v11" /></svg>
+                <img src="{{ asset('images/umpsa-logo.webp') }}" alt="" class="l-mark" width="28" height="40" decoding="async">
                 <span class="l-word text-[1.5rem] font-[680] tracking-[-0.045em]">MyFKLab<span>.</span></span>
                 <span class="l-unit hidden ml-2 pl-[1.1rem] text-(--soft) text-[0.75rem] font-semibold tracking-[0.12em] leading-[1.35] uppercase min-[70rem]:block" aria-hidden="true"><span>Faculty of Computing</span><span>UMPSA</span></span>
             </a>
@@ -77,7 +77,7 @@
                 </div>
                 <div class="l-window relative grid grid-cols-[3.5rem_minmax(0,1fr)] overflow-hidden rounded-[1.25rem] bg-[#fff] text-(--ink) lg:ml-[6%]">
                     <div class="l-win-rail flex flex-col items-center gap-[1.1rem] py-4 px-0 bg-[#0f2a33]" aria-hidden="true">
-                        <svg class="l-mark" width="30" height="30" viewBox="0 0 32 32"><rect x=".75" y=".75" width="30.5" height="30.5" rx="9" /><path d="M9.5 21.5v-11l6.5 6.5 6.5-6.5v11" /></svg>
+                        <img src="{{ asset('images/umpsa-logo.webp') }}" alt="" class="l-mark l-preview-mark" width="21" height="30" decoding="async">
                         <span class="l-win-icon grid place-items-center w-9 h-9 rounded-[0.6rem] text-[#8fa7b0] is-active"><x-ui.icon name="layout-grid" /></span>
                         <span class="l-win-icon grid place-items-center w-9 h-9 rounded-[0.6rem] text-[#8fa7b0]"><x-ui.icon name="monitor" /></span>
                         <span class="l-win-initials mt-auto text-[#8fa7b0] text-[0.75rem] font-bold">FK</span>

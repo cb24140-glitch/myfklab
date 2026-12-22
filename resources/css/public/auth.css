@@ -56,18 +56,12 @@
     view-transition-name: auth-brand;
 }
 
-.auth-mark rect {
-    fill: rgb(143 211 193 / 0.1);
-    stroke: rgb(143 211 193 / 0.55);
-    stroke-width: 1.5;
-}
-
-.auth-mark path {
-    fill: none;
-    stroke: var(--mint);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.auth-mark {
+    display: block;
+    width: auto;
+    height: 2.5rem;
+    flex: none;
+    object-fit: contain;
 }
 
 .auth-word span {
