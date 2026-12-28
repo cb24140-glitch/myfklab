@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Module4;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Module4\StorePenaltyRequest;
 use App\Http\Requests\Module4\StorePenaltyRuleRequest;
+use App\Models\BorrowingRequest;
 use App\Models\Penalty;
 use App\Models\PenaltyRule;
+use App\Models\SlotBooking;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
 
 class PenaltyController extends Controller
@@ -36,7 +41,7 @@ class PenaltyController extends Controller
                     $sub->where('qr_code', 'like', "%{$search}%")
                         ->orWhere('penalty_id', $search)
                         ->orWhereHas('user', function ($u) use ($search) {
-                            $u->where('name', 'like', "%{$search}%")
+                            $u->where('full_name', 'like', "%{$search}%")
                                 ->orWhere('email', 'like', "%{$search}%");
                         })
                         ->orWhereHas('rule', function ($r) use ($search) {
@@ -80,7 +85,7 @@ class PenaltyController extends Controller
     {
         $students = User::query()
             ->where('role', User::ROLE_STUDENT)
-            ->orderBy('name')
+            ->orderBy('full_name')
             ->get();
 
         $rules = PenaltyRule::query()->orderBy('violation_type')->get();
@@ -116,6 +121,72 @@ class PenaltyController extends Controller
         return redirect()
             ->route('m4.penalties.index')
             ->with('status', 'Penalty issued successfully.');
+    }
+
+    public function relatedRecords(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:User,user_id'],
+            'booking_date' => ['nullable', 'date'],
+            'borrowing_date' => ['nullable', 'date'],
+        ]);
+
+        $student = User::query()
+            ->where('user_id', $data['user_id'])
+            ->where('role', User::ROLE_STUDENT)
+            ->firstOrFail();
+
+        $bookings = empty($data['booking_date']) ? collect() : SlotBooking::query()
+            ->where('user_id', $student->user_id)
+            ->whereDate('booking_date', $data['booking_date'])
+            ->with(['space.venue'])
+            ->orderBy('start_time')
+            ->limit(50)
+            ->get()
+            ->map(fn (SlotBooking $booking): array => [
+                'id' => $booking->booking_id,
+                'label' => sprintf(
+                    'Booking #%d · %s %s–%s · %s / %s · %s',
+                    $booking->booking_id,
+                    $booking->booking_date->format('Y-m-d'),
+                    substr((string) $booking->start_time, 0, 5),
+                    substr((string) $booking->end_time, 0, 5),
+                    $booking->space?->venue?->venue_name ?? 'Unknown venue',
+                    $booking->space?->space_number ?? 'Unknown space',
+                    $booking->booking_status,
+                ),
+            ]);
+
+        $borrowings = empty($data['borrowing_date']) ? collect() : BorrowingRequest::query()
+            ->where('user_id', $student->user_id)
+            ->where(function (Builder $query) use ($data): void {
+                $query->whereDate('request_date', $data['borrowing_date'])
+                    ->orWhereDate('pickup_at', $data['borrowing_date'])
+                    ->orWhereDate('expected_return_at', $data['borrowing_date']);
+            })
+            ->with(['equipment', 'equipmentReturn'])
+            ->orderByDesc('request_id')
+            ->limit(50)
+            ->get()
+            ->map(fn (BorrowingRequest $borrowing): array => [
+                'id' => $borrowing->request_id,
+                'label' => sprintf(
+                    'Borrowing #%d · %s · %s · return due %s · %s%s',
+                    $borrowing->request_id,
+                    $borrowing->request_date->format('Y-m-d'),
+                    $borrowing->equipment?->equipment_name ?? 'Unknown equipment',
+                    $borrowing->expected_return_at->format('Y-m-d'),
+                    $borrowing->request_status,
+                    $borrowing->equipmentReturn
+                        ? ' · returned '.$borrowing->equipmentReturn->returned_at->format('Y-m-d').' ('.$borrowing->equipmentReturn->equipment_condition.')'
+                        : '',
+                ),
+            ]);
+
+        return response()->json([
+            'bookings' => $bookings,
+            'borrowings' => $borrowings,
+        ]);
     }
 
     public function show(Request $request, Penalty $penalty): View
@@ -177,20 +248,98 @@ class PenaltyController extends Controller
         return back()->with('status', 'Penalty rule updated.');
     }
 
-    public function reports(): View
+    public function reports(Request $request): View
     {
-        $byStatus = Penalty::query()
+        $query = $this->reportQuery($request->user());
+        $byStatus = (clone $query)
             ->selectRaw('penalty_status, COUNT(*) as total, COALESCE(SUM(fine_amount), 0) as total_fine, COALESCE(SUM(points_assigned), 0) as total_points')
             ->groupBy('penalty_status')
             ->get();
 
-        $byRule = PenaltyRule::query()
-            ->withCount('penalties')
-            ->withSum('penalties', 'fine_amount')
-            ->withSum('penalties', 'points_assigned')
-            ->orderByDesc('penalties_count')
+        $byRule = (clone $query)
+            ->join('PenaltyRules', 'PenaltyRules.rule_id', '=', 'Penalties.rule_id')
+            ->selectRaw('PenaltyRules.rule_id, PenaltyRules.violation_type, COUNT(*) as total, COALESCE(SUM(Penalties.fine_amount), 0) as total_fine, COALESCE(SUM(Penalties.points_assigned), 0) as total_points')
+            ->groupBy('PenaltyRules.rule_id', 'PenaltyRules.violation_type')
+            ->orderByDesc('total')
             ->get();
 
-        return view('module4.admin.reports', compact('byStatus', 'byRule'));
+        $penalties = $query
+            ->with(['user', 'rule'])
+            ->orderByDesc('issued_at')
+            ->orderByDesc('penalty_id')
+            ->paginate(25)
+            ->withQueryString();
+
+        $summary = [
+            'count' => (clone $query)->count(),
+            'active' => (clone $query)->where('penalty_status', 'active')->count(),
+            'points' => (clone $query)->sum('points_assigned'),
+            'fine' => (clone $query)->sum('fine_amount'),
+        ];
+        $isStudent = $request->user()->role === User::ROLE_STUDENT;
+
+        return view('module4.admin.reports', compact('byStatus', 'byRule', 'penalties', 'summary', 'isStudent'));
+    }
+
+    public function downloadReport(Request $request): StreamedResponse
+    {
+        $penalties = $this->reportQuery($request->user())
+            ->with(['user', 'rule'])
+            ->orderByDesc('issued_at')
+            ->orderByDesc('penalty_id')
+            ->get();
+
+        return response()->streamDownload(function () use ($penalties): void {
+            $stream = fopen('php://output', 'w');
+            if ($stream === false) {
+                throw new \RuntimeException('Unable to open the report output stream.');
+            }
+
+            fputcsv($stream, [
+                'Penalty ID', 'Reference', 'Student', 'Student email', 'Violation',
+                'Booking ID', 'Borrowing request ID', 'Status', 'Points', 'Fine (RM)',
+                'Issued at', 'Payment due date', 'Restriction until',
+            ]);
+
+            foreach ($penalties as $penalty) {
+                fputcsv($stream, array_map($this->safeCsvValue(...), [
+                    $penalty->penalty_id,
+                    $penalty->qr_code,
+                    $penalty->user?->full_name,
+                    $penalty->user?->email,
+                    $penalty->rule?->violation_type,
+                    $penalty->booking_id,
+                    $penalty->request_id,
+                    $penalty->penalty_status,
+                    $penalty->points_assigned,
+                    $penalty->fine_amount,
+                    $penalty->issued_at?->format('Y-m-d H:i:s'),
+                    $penalty->payment_due_date?->format('Y-m-d'),
+                    $penalty->restriction_until?->format('Y-m-d H:i:s'),
+                ]));
+            }
+
+            fclose($stream);
+        }, 'myfklab-penalty-report.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function reportQuery(User $user): Builder
+    {
+        return Penalty::query()
+            ->when(
+                $user->role === User::ROLE_STUDENT,
+                fn (Builder $query) => $query->where('user_id', $user->user_id),
+            );
+    }
+
+    private function safeCsvValue(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        return preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'".$value : $value;
     }
 }

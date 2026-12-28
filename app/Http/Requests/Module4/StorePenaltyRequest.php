@@ -4,6 +4,7 @@ namespace App\Http\Requests\Module4;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePenaltyRequest extends FormRequest
 {
@@ -20,10 +21,24 @@ class StorePenaltyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:Users,user_id'],
+            'user_id' => [
+                'required',
+                'integer',
+                Rule::exists('User', 'user_id')->where('role', User::ROLE_STUDENT),
+            ],
             'rule_id' => ['required', 'integer', 'exists:PenaltyRules,rule_id'],
-            'booking_id' => ['nullable', 'integer'],
-            'request_id' => ['nullable', 'integer'],
+            'booking_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('SlotBooking', 'booking_id')->where('user_id', $this->input('user_id')),
+                'prohibits:request_id',
+            ],
+            'request_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('BorrowingRequest', 'request_id')->where('user_id', $this->input('user_id')),
+                'prohibits:booking_id',
+            ],
             'points_assigned' => ['nullable', 'integer', 'min:0'],
             'fine_amount' => ['nullable', 'numeric', 'min:0'],
             'restriction_until' => ['nullable', 'date'],

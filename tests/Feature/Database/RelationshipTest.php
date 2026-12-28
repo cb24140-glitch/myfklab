@@ -41,7 +41,7 @@ class RelationshipTest extends TestCase
     {
         foreach ([User::class => 7, LabVenue::class => 3, LabSpace::class => 9, Equipment::class => 4,
             BorrowingVerification::class => 2, SlotBooking::class => 2, BorrowingRequest::class => 2,
-            EquipmentReturn::class => 1, PenaltyRule::class => 4, Penalty::class => 2] as $model => $count) {
+            EquipmentReturn::class => 1, PenaltyRule::class => 5, Penalty::class => 4] as $model => $count) {
             $this->assertSame($count, $model::count(), $model);
         }
     }
@@ -50,7 +50,7 @@ class RelationshipTest extends TestCase
     {
         $this->seed();
         $this->assertSame(7, User::count());
-        $this->assertSame(2, Penalty::count());
+        $this->assertSame(4, Penalty::count());
     }
 
     public function test_demo_passwords_are_hashed(): void
@@ -77,8 +77,8 @@ class RelationshipTest extends TestCase
         $this->assertCount(2, $student->borrowingRequests);                   // Requests
         $this->assertCount(1, $staff->issuedBorrowingRequests);               // issued_by
         $this->assertCount(1, $staff2->processedReturns);                     // Processes (returned_to)
-        $this->assertCount(2, $student->penalties);                           // Receives
-        $this->assertCount(2, $staff2->issuedPenalties);                      // issued_by
+        $this->assertCount(4, $student->penalties);                           // Receives
+        $this->assertCount(4, $staff2->issuedPenalties);                      // issued_by
         $this->assertCount(1, $admin->resolvedPenalties);                     // resolved_by
     }
 

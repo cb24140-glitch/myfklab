@@ -31,6 +31,32 @@ class PenaltySeeder extends Seeder
             'payment_due_date' => now()->addDays(14)->toDateString(),
         ]);
 
+        // Damaged equipment linked to a borrowing request
+        $damaged = PenaltyRule::where('violation_type', 'damaged_equipment')->firstOrFail();
+        Penalty::firstOrCreate(['qr_code' => 'PEN-DEMO-0003'], [
+            'user_id' => $student->user_id,
+            'rule_id' => $damaged->rule_id,
+            'points_assigned' => $damaged->default_penalty_points,
+            'fine_amount' => $damaged->default_fine_amount,
+            'restriction_until' => now()->addDays($damaged->suspension_days),
+            'penalty_status' => 'active',
+            'issued_by' => $staff->user_id,
+            'payment_due_date' => now()->addDays(14)->toDateString(),
+        ]);
+
+        // Overstaying in a lab space linked to a slot booking
+        $overstaying = PenaltyRule::where('violation_type', 'overstaying')->firstOrFail();
+        Penalty::firstOrCreate(['qr_code' => 'PEN-DEMO-0004'], [
+            'user_id' => $student->user_id,
+            'rule_id' => $overstaying->rule_id,
+            'points_assigned' => $overstaying->default_penalty_points,
+            'fine_amount' => $overstaying->default_fine_amount,
+            'restriction_until' => now()->addDays($overstaying->suspension_days),
+            'penalty_status' => 'active',
+            'issued_by' => $staff->user_id,
+            'payment_due_date' => now()->subDays(2)->toDateString(),
+        ]);
+
         // No-show linked to a slot booking (Module 2), already waived by the administrator
         $noShow = PenaltyRule::where('violation_type', 'no_show')->firstOrFail();
         Penalty::firstOrCreate(['qr_code' => 'PEN-DEMO-0002'], [
