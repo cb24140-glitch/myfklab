@@ -22,7 +22,8 @@
         <server name="APP_ENV" value="testing" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="CACHE_STORE" value="array"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
         <!-- Dedicated testing database: tests run migrate:fresh here, never on the dev database.
              DB_URL is forced empty because a database URL overrides DB_DATABASE when the
              connection opens; tests/TestCase.php refuses to run if any of this is not in effect. -->

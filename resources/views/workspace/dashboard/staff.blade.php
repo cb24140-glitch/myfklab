@@ -1,4 +1,3 @@
-@use('Carbon\CarbonInterface')
 @use('App\Models\BorrowingVerification', 'Verification')
 @use('App\Services\Module1\EquipmentAvailability')
 
@@ -20,7 +19,6 @@
         default => 'bg-meter-neutral',
     };
     $availabilityRows = $availability->sortByDesc(fn ($row) => [$isAvailable($row), $row->total])->values();
-    $overdueAfter = now()->subDays(3);
 
     $summary = trans_choice('{0} No verifications are waiting for review.|{1} 1 verification is waiting for your review.|[2,*] :count verifications are waiting for your review.', $queueCount)
         .($waitingOverThreeDays ? ' '.trans_choice('{1} 1 has waited more than 3 days.|[2,*] :count have waited more than 3 days.', $waitingOverThreeDays) : '');
@@ -110,98 +108,76 @@
     <div class="mt-6 grid items-start gap-6 lg:mt-8 xl:grid-cols-12 xl:gap-8">
         <div class="grid min-w-0 gap-6 lg:gap-8 xl:col-span-8">
             {{-- 2. The work: verifications to review, oldest first --}}
-            <x-ui.card id="reviews" class="scroll-mt-24" title="Review queue" description="Borrowing verification documents, oldest first. The bar fills towards 3 days." flush>
-                @if ($links['verifications'] && $queueCount)
-                    <x-slot:actions>
-                        <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" :href="$links['verifications']">All reviews</x-ui.button>
-                    </x-slot:actions>
-                @endif
+            <section id="reviews" class="card scroll-mt-24" x-data="liveSearch({ url: @js(route('m1.dashboard.search.reviews')) })" @keydown.escape="close()">
+                <header class="card-header">
+                    <div class="min-w-0">
+                        <div class="flex items-center">
+                            <h2 class="card-title">Review queue</h2>
+                            @include('module1.dashboard.search-toggle', ['id' => 'review-search', 'label' => 'Search the review queue'])
+                        </div>
+                        <p class="card-description">Borrowing verification documents, oldest first. The bar fills towards 3 days.</p>
+                    </div>
+                    @if ($links['verifications'] && $queueCount)
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" :href="$links['verifications']">All reviews</x-ui.button>
+                        </div>
+                    @endif
+                </header>
 
-                @if ($queue->isEmpty())
-                    <x-ui.empty-state icon="clipboard-check" title="No verifications waiting">New submissions from students appear here, oldest first.</x-ui.empty-state>
-                @else
-                    <ul>
-                        @foreach ($queue as $verification)
-                            @php
-                                $overdue = $verification->submitted_at->lt($overdueAfter);
-                                $towardsLimit = min(100, round($verification->submitted_at->diffInMinutes(now()) / (3 * 24 * 60) * 100));
-                                $waited = $verification->submitted_at->diffForHumans(syntax: CarbonInterface::DIFF_ABSOLUTE);
-                            @endphp
-                            <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-hairline px-5 py-3.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_10.5rem_auto] md:px-6">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <x-ui.avatar :user="$verification->student" />
-                                    <div class="min-w-0">
-                                        <p class="flex min-w-0 items-center gap-2">
-                                            <span class="truncate text-sm font-medium">{{ $verification->student?->full_name }}</span>
-                                            @if ($verification->student)
-                                                <x-ui.asset-tag label="University ID" class="max-md:hidden">{{ $verification->student->university_id }}</x-ui.asset-tag>
-                                            @endif
-                                        </p>
-                                        {{-- The programme gets its own line and wraps rather than being cut off. --}}
-                                        <p class="mt-0.5 text-xs text-pretty text-ink-faint">{{ $verification->student?->academic_program ?? 'Programme not given' }}</p>
-                                    </div>
-                                </div>
-                                <div class="self-start max-sm:col-start-1 max-sm:row-start-2 max-sm:pl-12 sm:pt-0.5">
-                                    <p class="flex items-center justify-between gap-2 text-xs">
-                                        @if ($overdue)
-                                            <x-ui.badge tone="warn">{{ $waited }}<span class="sr-only">, over 3 days</span></x-ui.badge>
-                                        @else
-                                            <span class="num text-ink-soft">{{ $waited }}</span>
-                                        @endif
-                                        @if ($loop->first && $queueCount > 1)
-                                            <span class="font-medium text-warn">Oldest</span>
-                                        @endif
-                                    </p>
-                                    <span class="mt-1.5 block h-1 overflow-hidden rounded-full bg-well" aria-hidden="true">
-                                        <span @class(['block h-full rounded-full', 'bg-warn' => $overdue, 'bg-meter-neutral' => ! $overdue]) style="width: {{ $towardsLimit }}%"></span>
-                                    </span>
-                                    <p class="mt-1.5 text-xs whitespace-nowrap text-ink-faint">Submitted <time datetime="{{ $verification->submitted_at->toIso8601String() }}">{{ $verification->submitted_at->isoFormat('D MMM, h:mm a') }}</time></p>
-                                </div>
-                                @if ($links['review'])
-                                    <x-ui.button variant="secondary" size="sm" :href="route('m1.verifications.show', $verification)" class="max-sm:row-span-2">Review<span class="sr-only"> {{ $verification->student?->full_name }}</span></x-ui.button>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
+                @include('module1.dashboard.search-panel', ['id' => 'review-search', 'label' => 'Search the review queue by student name or student ID', 'placeholder' => 'Student name or ID', 'inset' => 'px-5 md:px-6'])
 
-                    <p class="card-foot">
-                        @if ($queueCount > $queue->count())
-                            Showing the {{ $queue->count() }} oldest of {{ $queueCount }} waiting
+                <div class="card-body-flush transition-opacity" :class="loading && 'opacity-60'" :aria-busy="loading">
+                    <div x-show="results !== null" x-cloak x-html="results ?? ''"></div>
+                    <div x-show="results === null">
+                        @if ($queue->isEmpty())
+                            <x-ui.empty-state icon="clipboard-check" title="No verifications waiting">New submissions from students appear here, oldest first.</x-ui.empty-state>
                         @else
-                            {{ trans_choice('{1} 1 waiting|[2,*] :count waiting', $queueCount) }} · oldest submitted {{ $oldest->submitted_at->diffForHumans() }}
+                            <ul>
+                                @foreach ($queue as $verification)
+                                    @include('module1.dashboard.review-row', ['isOldest' => $loop->first && $queueCount > 1, 'canReview' => $links['review']])
+                                @endforeach
+                            </ul>
+
+                            <p class="card-foot">
+                                @if ($queueCount > $queue->count())
+                                    Showing the {{ $queue->count() }} oldest of {{ $queueCount }} waiting
+                                @else
+                                    {{ trans_choice('{1} 1 waiting|[2,*] :count waiting', $queueCount) }} · oldest submitted {{ $oldest->submitted_at->diffForHumans() }}
+                                @endif
+                            </p>
                         @endif
-                    </p>
-                @endif
-            </x-ui.card>
+                    </div>
+                </div>
+            </section>
 
             {{-- 3. What was added to the register last --}}
-            <section aria-labelledby="latest-title">
+            <section aria-labelledby="latest-title" x-data="liveSearch({ url: @js(route('m1.dashboard.search.registrations')) })" @keydown.escape="close()">
                 <div class="flex items-center justify-between gap-3 px-1">
-                    <h2 id="latest-title" class="font-display text-xl">Latest registrations</h2>
+                    <div class="flex min-w-0 items-center">
+                        <h2 id="latest-title" class="font-display text-xl">Latest registrations</h2>
+                        @include('module1.dashboard.search-toggle', ['id' => 'registration-search', 'label' => 'Search registered equipment'])
+                    </div>
                     @if ($links['equipment'] && $latest->isNotEmpty())
-                        <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" :href="$links['equipment']">Equipment register</x-ui.button>
+                        <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" :href="$links['equipment']" class="max-sm:-mr-3">Equipment register</x-ui.button>
                     @endif
                 </div>
-                @if ($latest->isEmpty())
-                    <p class="mt-3 rounded-lg border border-dashed border-hairline-strong px-5 py-6 text-sm text-ink-soft">No equipment registered yet. Equipment appears here as soon as it is registered.</p>
-                @else
-                    <ul class="mt-3 border-t border-hairline">
-                        @foreach ($latest as $item)
-                            <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b border-hairline px-1 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                                <x-ui.asset-tag label="QR reference" class="justify-self-start">{{ $item->equipment_QrCode }}</x-ui.asset-tag>
-                                <p class="min-w-0 text-sm max-sm:col-span-2 max-sm:row-start-2">
-                                    @if ($links['item'])
-                                        <a href="{{ route('m1.equipment.show', $item) }}" class="font-medium hover:underline">{{ $item->equipment_name }}</a>
-                                    @else
-                                        <span class="font-medium">{{ $item->equipment_name }}</span>
-                                    @endif
-                                    <span class="block truncate text-xs text-ink-faint">{{ $item->venue?->venue_name }}@if ($item->registrar) · registered by {{ $item->registrar->full_name }}@endif</span>
-                                </p>
-                                <x-ui.badge :status="$item->equipment_availability_status" class="max-sm:col-start-2 max-sm:row-start-1" />
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
+
+                @include('module1.dashboard.search-panel', ['id' => 'registration-search', 'label' => 'Search equipment by name, equipment ID, QR reference or laboratory', 'placeholder' => 'Name, ID, QR reference or lab', 'inset' => 'px-1'])
+
+                <div class="transition-opacity" :class="loading && 'opacity-60'" :aria-busy="loading">
+                    <div x-show="results !== null" x-cloak x-html="results ?? ''"></div>
+                    <div x-show="results === null">
+                        @if ($latest->isEmpty())
+                            <p class="mt-3 rounded-lg border border-dashed border-hairline-strong px-5 py-6 text-sm text-ink-soft">No equipment registered yet. Equipment appears here as soon as it is registered.</p>
+                        @else
+                            <ul class="mt-3 border-t border-hairline">
+                                @foreach ($latest as $item)
+                                    @include('module1.dashboard.registration-row', ['canOpen' => $links['item']])
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                </div>
             </section>
         </div>
 

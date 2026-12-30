@@ -49,9 +49,9 @@ class DashboardContentTest extends TestCase
         BorrowingVerification::where('verification_status', BorrowingVerification::STATUS_PENDING)
             ->update(['verification_status' => BorrowingVerification::STATUS_APPROVED, 'reviewed_by' => $reviewer->user_id, 'reviewed_at' => now()]);
         $this->get(route('student.dashboard'))
-            ->assertSee('You can borrow lab equipment.')
-            ->assertSee('by Faizal Hamdan')
-            ->assertSeeText('Progress 3 of 3');
+            ->assertSee('Borrowing Verified')
+            ->assertSee('Earlier submissions')
+            ->assertDontSeeText('Progress 3 of 3');
     }
 
     public function test_the_staff_dashboard_leads_with_the_queue_and_flags_long_waits(): void

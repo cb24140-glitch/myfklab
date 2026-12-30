@@ -1,3 +1,4 @@
+@use('App\Services\Module1\LocalTime')
 @php
     $filtered = filled($filters['q']) || $filters['role'] || $filters['status'];
 @endphp
@@ -54,18 +55,18 @@
                             <th scope="col" class="hidden xl:table-cell">Registered</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody x-data="clickableRows" @click="openRow($event)">
                         @foreach ($users as $account)
-                            <tr>
+                            <tr class="group cursor-pointer">
                                 <td data-stack="main">
-                                    <a href="{{ route('m1.users.show', $account) }}" class="font-medium hover:underline">{{ $account->full_name }}</a>
+                                    <a href="{{ route('m1.users.show', $account) }}" class="font-medium group-hover:underline" data-row-link>{{ $account->full_name }}</a>
                                     <span class="block text-xs text-ink-faint" translate="no">{{ $account->email }}</span>
                                 </td>
                                 <td class="hidden sm:table-cell"><x-ui.asset-tag label="University ID">{{ $account->university_id }}</x-ui.asset-tag></td>
                                 <td class="cell-muted hidden md:table-cell">{{ $account->role }}</td>
                                 <td data-stack="status"><x-ui.badge :status="$account->account_status" /></td>
                                 <td class="cell-muted hidden whitespace-nowrap xl:table-cell">
-                                    <time datetime="{{ $account->created_at->toIso8601String() }}">{{ $account->created_at->isoFormat('D MMM YYYY') }}</time>
+                                    <time datetime="{{ $account->created_at->toIso8601String() }}">{{ LocalTime::format($account->created_at, 'D MMM YYYY') }}</time>
                                 </td>
                             </tr>
                         @endforeach

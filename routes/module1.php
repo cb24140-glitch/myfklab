@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Module1\Dashboard\StaffDashboardSearchController;
 use App\Http\Controllers\Module1\Equipment\EquipmentController;
 use App\Http\Controllers\Module1\Equipment\EquipmentQrController;
 use App\Http\Controllers\Module1\Profile\ProfileController;
@@ -37,6 +38,9 @@ Route::name('m1.')->group(function () {
 
     // Lab Technical Staff
     Route::middleware('role:'.User::ROLE_LAB_TECHNICAL_STAFF)->prefix('staff')->group(function () {
+        Route::get('/dashboard/search/reviews', [StaffDashboardSearchController::class, 'reviews'])->name('dashboard.search.reviews');
+        Route::get('/dashboard/search/registrations', [StaffDashboardSearchController::class, 'registrations'])->name('dashboard.search.registrations');
+
         Route::resource('equipment', EquipmentController::class)->parameters(['equipment' => 'equipment']);
         Route::get('/equipment/{equipment}/label', [EquipmentQrController::class, 'label'])->name('equipment.label');
         Route::get('/qr-lookup', [EquipmentQrController::class, 'lookup'])->name('qr.lookup');

@@ -1,3 +1,4 @@
+@use('App\Services\Module1\LocalTime')
 @use('App\Models\User')
 @php($status = $account->account_status)
 
@@ -36,9 +37,9 @@
                 @if ($account->verified_at)
                     {{ $status === User::STATUS_APPROVED ? 'Approved' : 'Not approved' }}
                     {{ $account->verifier ? 'by '.$account->verifier->full_name : '' }}
-                    on <time datetime="{{ $account->verified_at->toIso8601String() }}">{{ $account->verified_at->isoFormat('D MMM YYYY, h:mm a') }}</time>
+                    on <time datetime="{{ $account->verified_at->toIso8601String() }}">{{ LocalTime::format($account->verified_at, 'D MMM YYYY, h:mm a') }}</time>
                 @else
-                    Waiting for a decision since {{ $account->created_at->isoFormat('D MMM YYYY') }}
+                    Waiting for a decision since {{ LocalTime::format($account->created_at, 'D MMM YYYY') }}
                 @endif
             </p>
             <p class="mt-1 text-xs text-ink-faint">Only the latest decision is recorded.</p>
@@ -62,7 +63,7 @@
                     <div class="detail-row"><dt>Phone number</dt><dd class="num">{{ $account->phone_number ?? 'Not given' }}</dd></div>
                     <div class="detail-row"><dt>Academic programme</dt><dd>{{ $account->academic_program ?? 'Not given' }}</dd></div>
                     <div class="detail-row"><dt>Study level</dt><dd>{{ $account->study_level ?? 'Not given' }}</dd></div>
-                    <div class="detail-row"><dt>Registered</dt><dd>{{ $account->created_at->isoFormat('D MMM YYYY') }}</dd></div>
+                    <div class="detail-row"><dt>Registered</dt><dd>{{ LocalTime::format($account->created_at, 'D MMM YYYY') }}</dd></div>
                 </dl>
             </x-ui.card>
 
@@ -77,12 +78,13 @@
                 @endif
             </x-ui.card>
 
-            @if ($account->role === User::ROLE_STUDENT)
+            {{-- A new account still waiting for approval has nothing to show here until documents are submitted. --}}
+            @if ($account->role === User::ROLE_STUDENT && ($verification || $status !== User::STATUS_PENDING))
                 <x-ui.card title="Borrowing verification" description="Reviewed by Lab Technical Staff, separately from account approval.">
                     @if ($verification)
                         <p class="flex flex-wrap items-center gap-2 text-sm">
                             <x-ui.badge :status="$verification->verification_status">{{ $verification->verification_status === \App\Models\BorrowingVerification::STATUS_REJECTED ? 'Not approved' : $verification->verification_status }}</x-ui.badge>
-                            <span class="text-ink-soft">Latest submission {{ $verification->submitted_at->isoFormat('D MMM YYYY') }}</span>
+                            <span class="text-ink-soft">Latest submission {{ LocalTime::format($verification->submitted_at, 'D MMM YYYY') }}</span>
                         </p>
                     @else
                         <p class="text-sm text-ink-soft">No documents submitted yet.</p>

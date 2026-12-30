@@ -1,3 +1,4 @@
+@use('App\Services\Module1\LocalTime')
 @use('App\Models\BorrowingVerification', 'Verification')
 
 <x-layouts.workspace title="Verification review" current="verifications">
@@ -54,7 +55,7 @@
                                 </td>
                                 <td class="hidden sm:table-cell">@if ($row->student)<x-ui.asset-tag label="University ID">{{ $row->student->university_id }}</x-ui.asset-tag>@endif</td>
                                 <td class="cell-muted whitespace-nowrap" data-stack="meta"><time datetime="{{ $row->submitted_at->toIso8601String() }}">{{ $row->submitted_at->diffForHumans() }}</time></td>
-                                <td class="cell-muted hidden md:table-cell">{{ $row->reviewed_at ? $row->reviewed_at->isoFormat('D MMM YYYY').($row->reviewer ? ' by '.$row->reviewer->full_name : '') : 'Not reviewed yet' }}</td>
+                                <td class="cell-muted hidden md:table-cell">{{ $row->reviewed_at ? LocalTime::format($row->reviewed_at, 'D MMM YYYY').($row->reviewer ? ' by '.$row->reviewer->full_name : '') : 'Not reviewed yet' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

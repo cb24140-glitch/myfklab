@@ -1,3 +1,4 @@
+@use('App\Services\Module1\LocalTime')
 @use('App\Models\BorrowingVerification', 'Verification')
 @use('App\Services\Module1\VerificationSubmissions')
 
@@ -8,7 +9,7 @@
 @endphp
 
 <x-layouts.workspace :title="'Review: '.($student?->full_name ?? 'Deleted account')" current="verifications" :breadcrumbs="[['label' => 'Verification review', 'url' => route('m1.verifications.index')], ['label' => $student?->full_name ?? 'Deleted account', 'url' => null]]">
-    <x-ui.page-header :title="$student?->full_name ?? 'Deleted account'" :description="'Submitted '.$verification->submitted_at->isoFormat('D MMM YYYY, h:mm a')">
+    <x-ui.page-header :title="$student?->full_name ?? 'Deleted account'" :description="'Submitted '.LocalTime::format($verification->submitted_at, 'D MMM YYYY, h:mm a')">
         <x-slot:actions>
             <x-ui.badge :status="$status">{{ $label($status) }}</x-ui.badge>
         </x-slot:actions>
@@ -50,7 +51,7 @@
                     <ul>
                         @foreach ($history as $row)
                             <li class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hairline px-5 py-3 first:border-t-0 md:px-6">
-                                <a href="{{ route('m1.verifications.show', $row) }}" class="-my-1.5 min-w-0 flex-1 py-1.5 text-sm hover:underline">{{ $row->submitted_at->isoFormat('D MMM YYYY') }}</a>
+                                <a href="{{ route('m1.verifications.show', $row) }}" class="-my-1.5 min-w-0 flex-1 py-1.5 text-sm hover:underline">{{ LocalTime::format($row->submitted_at, 'D MMM YYYY') }}</a>
                                 <x-ui.badge :status="$row->verification_status">{{ $label($row->verification_status) }}</x-ui.badge>
                             </li>
                         @endforeach
@@ -77,7 +78,7 @@
             @else
                 <p class="text-sm text-ink-soft">
                     {{ $label($status) }} {{ $verification->reviewer ? 'by '.$verification->reviewer->full_name : '' }}
-                    on <time datetime="{{ $verification->reviewed_at?->toIso8601String() }}">{{ $verification->reviewed_at?->isoFormat('D MMM YYYY, h:mm a') }}</time>.
+                    on <time datetime="{{ $verification->reviewed_at?->toIso8601String() }}">{{ LocalTime::format($verification->reviewed_at, 'D MMM YYYY, h:mm a') }}</time>.
                 </p>
                 @if ($verification->review_remarks)
                     <figure class="mt-3 rounded-md bg-well px-4 py-3">

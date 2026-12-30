@@ -1,3 +1,4 @@
+@use('App\Services\Module1\LocalTime')
 @use('App\Models\BorrowingVerification', 'Verification')
 @use('App\Services\Module1\VerificationSubmissions')
 
@@ -10,7 +11,7 @@
     <x-ui.page-header title="Borrowing verification" :description="$eligibilityMessage" />
 
     <div class="grid items-start gap-4 lg:grid-cols-5 lg:gap-6">
-        <x-ui.card class="lg:col-span-3" title="Current submission" :description="$current ? 'Submitted '.$current->submitted_at->isoFormat('D MMM YYYY, h:mm a') : null">
+        <x-ui.card class="lg:col-span-3" title="Current submission" :description="$current ? 'Submitted '.LocalTime::format($current->submitted_at, 'D MMM YYYY, h:mm a') : null">
             @if ($current)
                 <x-slot:actions>
                     <x-ui.badge :status="$current->verification_status">{{ $label($current->verification_status) }}</x-ui.badge>
@@ -31,7 +32,7 @@
 
                 @if ($current->reviewed_at)
                     <p class="mt-4 text-sm text-ink-soft">
-                        Reviewed {{ $current->reviewer ? 'by '.$current->reviewer->full_name : '' }} on {{ $current->reviewed_at->isoFormat('D MMM YYYY') }}.
+                        Reviewed {{ $current->reviewer ? 'by '.$current->reviewer->full_name : '' }} on {{ LocalTime::format($current->reviewed_at, 'D MMM YYYY') }}.
                     </p>
                 @endif
                 @if ($current->review_remarks)
@@ -84,7 +85,7 @@
                     <tbody>
                         @foreach ($submissions->skip(1) as $row)
                             <tr>
-                                <td class="whitespace-nowrap" data-stack="main">{{ $row->submitted_at->isoFormat('D MMM YYYY, h:mm a') }}</td>
+                                <td class="whitespace-nowrap" data-stack="main">{{ LocalTime::format($row->submitted_at, 'D MMM YYYY, h:mm a') }}</td>
                                 <td data-stack="status"><x-ui.badge :status="$row->verification_status">{{ $label($row->verification_status) }}</x-ui.badge></td>
                                 <td class="cell-muted min-w-56" data-stack="meta">{{ $row->review_remarks ?? 'No remarks' }}</td>
                             </tr>
