@@ -51,8 +51,9 @@ class PenaltyManagementTest extends TestCase
         $this->actingAs($admin)->get(route('m4.penalties.index'))->assertOk();
         $this->actingAs($student)->get(route('m4.penalties.index'))->assertForbidden();
 
-        $this->actingAs($staff)->get(route('m4.admin.rules.index'))->assertForbidden();
+        $this->actingAs($staff)->get(route('m4.admin.rules.index'))->assertOk();
         $this->actingAs($admin)->get(route('m4.admin.rules.index'))->assertOk();
+        $this->actingAs($student)->get(route('m4.admin.rules.index'))->assertForbidden();
     }
 
     public function test_staff_can_issue_a_penalty_using_the_selected_rules_defaults(): void

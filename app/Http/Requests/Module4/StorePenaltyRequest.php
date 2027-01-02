@@ -38,6 +38,7 @@ class StorePenaltyRequest extends FormRequest
                 'integer',
                 Rule::exists('SlotBooking', 'booking_id')
                     ->where(fn ($query) => $query->where('user_id', $studentId)),
+                'prohibits:request_id',
             ],
             'request_id' => [
                 'bail',
@@ -45,6 +46,7 @@ class StorePenaltyRequest extends FormRequest
                 'integer',
                 Rule::exists('BorrowingRequest', 'request_id')
                     ->where(fn ($query) => $query->where('user_id', $studentId)),
+                'prohibits:booking_id',
             ],
             'points_assigned' => ['nullable', 'integer', 'min:0'],
             'fine_amount' => ['nullable', 'numeric', 'min:0'],

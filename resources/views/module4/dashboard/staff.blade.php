@@ -2,10 +2,12 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-base font-semibold">Penalty management</h2>
-            <p class="text-sm text-ink-faint">Active cases, overdue payment deadlines, and penalties you issued.</p>
+            <p class="text-sm text-ink-faint">Active cases, overdue payment deadlines, configured rules, and penalties you issued.</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <x-ui.button size="sm" variant="secondary" :href="route('m4.penalties.index')">All penalties</x-ui.button>
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.admin.rules.index')">Configure rules</x-ui.button>
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.reports.index')">Reports</x-ui.button>
             <x-ui.button size="sm" icon="plus" :href="route('m4.penalties.create')">Issue penalty</x-ui.button>
         </div>
     </div>

@@ -12,7 +12,10 @@ class StorePenaltyRuleRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && $user->role === User::ROLE_SYSTEM_ADMINISTRATOR;
+        return $user !== null && in_array($user->role, [
+            User::ROLE_LAB_TECHNICAL_STAFF,
+            User::ROLE_SYSTEM_ADMINISTRATOR,
+        ], true);
     }
 
     public function rules(): array

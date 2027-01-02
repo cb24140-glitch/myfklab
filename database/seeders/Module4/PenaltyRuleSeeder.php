@@ -13,7 +13,8 @@ class PenaltyRuleSeeder extends Seeder
         $rules = [
             ['no_show', 'Booked lab slot not checked in.', 5, 0.00, 3],
             ['late_return', 'Borrowed equipment returned after the expected return date.', 10, 5.00, 7],
-            ['damaged_equipment', 'Equipment returned with damage.', 20, 50.00, 14],
+            ['damaged_equipment', 'Equipment returned with damage or missing components.', 25, 50.00, 14],
+            ['overstaying', 'Student remains in a lab space beyond the approved booking period.', 8, 15.00, 5],
             ['lost_equipment', 'Equipment not returned or reported missing.', 50, 200.00, 30],
         ];
 

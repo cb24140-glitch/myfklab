@@ -11,7 +11,7 @@
             @csrf
 
             <x-ui.field label="Violation type" for="violation_type" class="sm:col-span-2" :error="$errors->first('violation_type')">
-                <x-ui.input name="violation_type" id="violation_type" :value="old('violation_type')" required placeholder="e.g. Late equipment return" />
+                <x-ui.input name="violation_type" id="violation_type" maxlength="50" :value="old('violation_type')" required placeholder="e.g. Late equipment return" />
             </x-ui.field>
 
             <x-ui.field label="Default points" for="default_penalty_points" :error="$errors->first('default_penalty_points')">

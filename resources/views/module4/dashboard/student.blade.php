@@ -4,7 +4,10 @@
             <h2 class="text-base font-semibold">Penalty standing</h2>
             <p class="text-sm text-ink-faint">Current penalty points, fines, and active restrictions.</p>
         </div>
-        <x-ui.button size="sm" variant="secondary" :href="route('m4.student.penalties.index')">View my penalties</x-ui.button>
+        <div class="flex gap-2">
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.reports.index')">View report</x-ui.button>
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.student.penalties.index')">View my penalties</x-ui.button>
+        </div>
     </div>
 
     <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

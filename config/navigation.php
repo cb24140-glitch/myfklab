@@ -36,6 +36,8 @@ return [
 
             // --- Module 4: Penalty Management ---
             ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
+            ['key' => 'penalty-rules', 'label' => 'Penalty rules', 'short' => 'Rules', 'icon' => 'file-text', 'group' => 'workspace', 'route' => 'm4.admin.rules.index'],
+            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'clock', 'group' => 'workspace', 'route' => 'm4.reports.index'],
         ],
 
         User::ROLE_STUDENT => [
@@ -45,6 +47,7 @@ return [
 
             // --- Module 4: Penalty Management ---
             ['key' => 'my-penalties', 'label' => 'My penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.student.penalties.index'],
+            ['key' => 'penalty-reports', 'label' => 'My penalty report', 'short' => 'Report', 'icon' => 'clock', 'group' => 'workspace', 'route' => 'm4.reports.index'],
         ],
 
         User::ROLE_SYSTEM_ADMINISTRATOR => [
@@ -55,7 +58,7 @@ return [
             // --- Module 4: Penalty Management ---
             ['key' => 'penalties', 'label' => 'Penalties', 'short' => 'Penalties', 'icon' => 'alert', 'group' => 'workspace', 'route' => 'm4.penalties.index'],
             ['key' => 'penalty-rules', 'label' => 'Penalty rules', 'short' => 'Rules', 'icon' => 'file-text', 'group' => 'workspace', 'route' => 'm4.admin.rules.index'],
-            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'clock', 'group' => 'workspace', 'route' => 'm4.admin.reports.index'],
+            ['key' => 'penalty-reports', 'label' => 'Penalty reports', 'short' => 'Reports', 'icon' => 'clock', 'group' => 'workspace', 'route' => 'm4.reports.index'],
         ],
 
     ],

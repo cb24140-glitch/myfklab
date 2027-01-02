@@ -4,9 +4,11 @@
             <h2 class="text-base font-semibold">Penalty &amp; rule overview</h2>
             <p class="text-sm text-ink-faint">System-wide penalty breakdown and configured rule count.</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.penalties.index')">All penalties</x-ui.button>
             <x-ui.button size="sm" variant="secondary" :href="route('m4.admin.rules.index')">Penalty rules</x-ui.button>
-            <x-ui.button size="sm" variant="secondary" :href="route('m4.admin.reports.index')">Reports</x-ui.button>
+            <x-ui.button size="sm" variant="secondary" :href="route('m4.reports.index')">Reports</x-ui.button>
+            <x-ui.button size="sm" icon="plus" :href="route('m4.penalties.create')">Issue penalty</x-ui.button>
         </div>
     </div>
 
